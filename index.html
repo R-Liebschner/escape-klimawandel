@@ -185,7 +185,7 @@ table.tbl th{background:var(--paper)}
    ========================================================= */
 var TOTAL_MIN = 50;               // Spielzeit in Minuten
 var PEGEL_START = 6.80, PEGEL_END = 9.40;
-var STORE_KEY = 'escape-klimawandel-v1';
+var STORE_KEY = 'escape-klimawandel-v2';
 
 /* =========================================================
    THEMENBEREICHE FÜR DIE AUSWERTUNG
@@ -217,14 +217,32 @@ var STATIONS = [
  story:'Am Fensterrahmen hängt ein altes Flüssigkeitsthermometer. Daneben klebt ein Zettel: „Wer die Temperatur versteht, bekommt die erste Ziffer.“',
  reward:'9',
  items:[
-  {id:'1a', cat:'temp', type:'mc', q:'Was gibt die Temperatur an, wenn man das Teilchenmodell betrachtet?',
+  {id:'1a', variants:[
+   {q:'Ein Becher Wasser wird erwärmt. Was passiert dabei mit den Wasserteilchen?', options:['Sie werden größer.','Sie bewegen sich schneller.','Es werden mehr Teilchen.','Sie bewegen sich langsamer.'], answer:1,
+    hint:'Die Temperatur ist ein Maß für … ?', explain:'Bei höherer Temperatur bewegen sich die Teilchen schneller. Die Teilchen selbst werden weder größer noch mehr.'},
+   {q:'In welchem Körper bewegen sich die Teilchen am stärksten?', options:['Eis mit −5 °C','Wasser mit 20 °C','Tee mit 80 °C','Überall gleich – es kommt nur auf die Masse an.'], answer:2,
+    hint:'Je höher die Temperatur, desto …', explain:'Je höher die Temperatur, desto stärker die Teilchenbewegung – also im Tee mit 80 °C.'}
+  ],
+   cat:'temp', type:'mc', q:'Was gibt die Temperatur an, wenn man das Teilchenmodell betrachtet?',
    options:['Wie viele Teilchen ein Körper enthält','Wie stark sich die Teilchen eines Körpers bewegen','Wie viel Energie von einem Körper auf einen anderen übertragen wird','Wie groß die einzelnen Teilchen sind'], answer:1,
    hint:'Denk an den heißen und den kalten Tee: Was machen die Teilchen im heißen Tee anders?',
    explain:'Die Temperatur ist ein Maß für die Teilchenbewegung: Je stärker sich die Teilchen bewegen, desto höher ist die Temperatur.'},
-  {id:'1b', cat:'temp', type:'num', q:'Das Thermometer zeigt 17 °C. Gib die absolute Temperatur T in Kelvin an.', unit:'K', answer:290.15, tol:0.2,
+  {id:'1b', variants:[
+   {q:'Im Winter zeigt das Thermometer −8 °C. Gib die absolute Temperatur T in Kelvin an.', unit:'K', answer:265.15, tol:0.2,
+    hint:'T (in K) = ϑ (in °C) + 273,15. Achte auf das Minuszeichen.', explain:'T = −8 + 273,15 = 265,15 K.'},
+   {q:'Eine Messstation meldet 300 K. Wie viel Grad Celsius sind das?', unit:'°C', answer:26.85, tol:0.2,
+    hint:'ϑ (in °C) = T (in K) − 273,15', explain:'ϑ = 300 − 273,15 = 26,85 °C.'}
+  ],
+   cat:'temp', type:'num', q:'Das Thermometer zeigt 17 °C. Gib die absolute Temperatur T in Kelvin an.', unit:'K', answer:290.15, tol:0.2,
    hint:'T (in K) = ϑ (in °C) + 273,15',
    explain:'T = 17 + 273,15 = 290,15 K. Der absolute Nullpunkt liegt bei −273,15 °C = 0 K.'},
-  {id:'1c', cat:'temp', type:'num', q:'Am Morgen zeigte das Thermometer 12 °C, jetzt sind es 27 °C. Wie groß ist die Temperaturänderung ΔT?', unit:'K', answer:15, tol:0.01,
+  {id:'1c', variants:[
+   {q:'Nachts zeigte das Thermometer −3 °C, mittags 9 °C. Wie groß ist die Temperaturänderung ΔT?', unit:'K', answer:12, tol:0.01,
+    hint:'ΔT = ϑ(Ende) − ϑ(Anfang). Minus mal minus …', explain:'ΔT = 9 °C − (−3 °C) = 12 K.'},
+   {q:'An einem Ort steigt die Jahresmitteltemperatur von 8,6 °C auf 10,1 °C. Wie groß ist ΔT?', unit:'K', answer:1.5, tol:0.01,
+    hint:'ΔT = ϑ(Ende) − ϑ(Anfang), Angabe in Kelvin.', explain:'ΔT = 10,1 °C − 8,6 °C = 1,5 K – so viel wie das 1,5-K-Ziel des Pariser Abkommens.'}
+  ],
+   cat:'temp', type:'num', q:'Am Morgen zeigte das Thermometer 12 °C, jetzt sind es 27 °C. Wie groß ist die Temperaturänderung ΔT?', unit:'K', answer:15, tol:0.01,
    hint:'Temperaturdifferenzen gibt man in Kelvin an. Ein Unterschied von 1 °C ist genauso groß wie 1 K.',
    explain:'ΔT = 27 °C − 12 °C = 15 K. Auch die Erderwärmung wird in Kelvin angegeben.'}
  ],
@@ -235,12 +253,24 @@ var STATIONS = [
  story:'Auf dem Schreibtisch steht eine Tasse Tee. Heute Morgen war er dampfend heiß – jetzt ist er so warm wie das Zimmer. Wohin ist die Energie verschwunden?',
  reward:'4',
  items:[
-  {id:'2a', cat:'waerme', type:'assign', q:'Ordne jede Aussage richtig zu.',
+  {id:'2a', variants:[
+   {rows:[['steckt in einem warmen Stein',1],['wird von der Heizung an die Luft abgegeben',0],['ist umso größer, je heißer und schwerer ein Körper ist',1],['hat das Formelzeichen Q',0]],
+    hint:'Gespeichert = thermische Energie. Übertragen = Wärme.', explain:'Im Stein gespeichert und von Temperatur und Masse abhängig: thermische Energie. Abgegeben, Formelzeichen Q: Wärme.'},
+   {rows:[['nimmt ab, wenn ein Körper abkühlt',1],['wird beim Erwärmen zugeführt',0],['hat das Formelzeichen Eₜₕ',1],['fließt von selbst vom wärmeren zum kälteren Körper',0]],
+    hint:'Zustand eines Körpers = thermische Energie. Vorgang = Wärme.', explain:'Die thermische Energie eines Körpers nimmt beim Abkühlen ab (Zustand). Wärme wird zugeführt bzw. fließt (Vorgang).'}
+  ],
+   cat:'waerme', type:'assign', q:'Ordne jede Aussage richtig zu.',
    choices:['Wärme Q','Thermische Energie Eₜₕ'],
    rows:[['kennzeichnet den Zustand eines Körpers',1],['kennzeichnet einen Vorgang, bei dem Energie übertragen wird',0],['ist im heißen Tee gespeichert',1],['fließt vom Tee in die Umgebung',0]],
    hint:'Die thermische Energie steckt IN einem Körper. Wärme ist das, was ÜBERTRAGEN wird.',
    explain:'Thermische Energie ist in einem Körper gespeichert (Zustand). Wärme ist die übertragene thermische Energie (Vorgang). Beide misst man in Joule.'},
-  {id:'2b', cat:'waerme', type:'mc', q:'Der Tee kühlt von 80 °C auf 22 °C ab. Welche Aussage ist richtig?',
+  {id:'2b', variants:[
+   {q:'Du hältst einen kalten Löffel in heißes Wasser. Was passiert?', options:['Kälte fließt vom Löffel ins Wasser.','Wärme fließt vom Wasser in den Löffel, bis beide gleich warm sind.','Wärme fließt vom Löffel ins Wasser.','Nichts – Metall nimmt keine Wärme auf.'], answer:1,
+    hint:'Es gibt keinen „Kältefluss“. Wärme fließt immer vom … zum …', explain:'Wärme fließt vom heißen Wasser in den kalten Löffel, bis beide gleich warm sind.'},
+   {q:'Eine Flasche Limo (5 °C) steht in der Sonne bei 30 °C warmer Luft. Welche Aussage stimmt?', options:['Die thermische Energie der Limo nimmt zu.','Die Limo gibt Wärme an die Luft ab.','Es wird keine Energie übertragen.','Die Limo gibt Kälte an die Luft ab.'], answer:0,
+    hint:'Wer ist wärmer, wer kälter? In welche Richtung fließt die Wärme?', explain:'Die Luft ist wärmer. Wärme fließt in die Limo, ihre thermische Energie und Temperatur steigen.'}
+  ],
+   cat:'waerme', type:'mc', q:'Der Tee kühlt von 80 °C auf 22 °C ab. Welche Aussage ist richtig?',
    options:['Die Energie des Tees ist verschwunden.','Kälte aus dem Zimmer fließt in den Tee.','Der Tee gibt Wärme an die kältere Umgebung ab, bis beide gleich warm sind.','Die Umgebung gibt Wärme an den Tee ab.'], answer:2,
    hint:'Energie kann nicht verschwinden. In welche Richtung fließt Wärme von selbst?',
    explain:'Wärme fließt von selbst nur vom wärmeren zum kälteren Körper. Die thermische Energie des Tees nimmt ab, die der Umgebung nimmt zu.'}
@@ -252,10 +282,22 @@ var STATIONS = [
  story:'Dr. Weber funkt: „Mach dir einen Tee, du wirst ihn brauchen!“ Auf dem Kachelofen steht ein Wasserkessel. Daneben liegt eine Tabelle mit Stoffwerten.',
  reward:'0',
  items:[
-  {id:'3a', cat:'rechnen', type:'num', q:'Im Kessel sind 1,5 kg Wasser mit 20 °C. Wie viel Wärme braucht man, um das Wasser auf 100 °C zu erwärmen?', data:'c(Wasser) = 4,19 kJ / (kg · K)', unit:'kJ', answer:502.8, tol:1,
+  {id:'3a', variants:[
+   {q:'In einem Topf sind 2 kg Wasser mit 15 °C. Wie viel Wärme braucht man, um es auf 65 °C zu erwärmen?', unit:'kJ', answer:419, tol:1,
+    hint:'Q = c · m · ΔT mit ΔT = 65 °C − 15 °C.', explain:'Q = 4,19 kJ/(kg·K) · 2 kg · 50 K = 419 kJ.'},
+   {q:'Die Heizung eines Aquariums erwärmt 50 kg Wasser um 4 K. Wie viel Wärme gibt sie ab?', unit:'kJ', answer:838, tol:1,
+    hint:'Q = c · m · ΔT', explain:'Q = 4,19 kJ/(kg·K) · 50 kg · 4 K = 838 kJ.'}
+  ],
+   cat:'rechnen', type:'num', q:'Im Kessel sind 1,5 kg Wasser mit 20 °C. Wie viel Wärme braucht man, um das Wasser auf 100 °C zu erwärmen?', data:'c(Wasser) = 4,19 kJ / (kg · K)', unit:'kJ', answer:502.8, tol:1,
    hint:'Q = c · m · ΔT. Berechne zuerst ΔT = 100 °C − 20 °C.',
    explain:'Q = 4,19 kJ/(kg·K) · 1,5 kg · 80 K = 502,8 kJ.'},
-  {id:'3b', cat:'rechnen', type:'mc', q:'Gleich viel Wasser, Aluminium und Eisen (je 1 kg) bekommen gleich viel Wärme. Welcher Stoff wird am wärmsten?', data:'c(Wasser) = 4,19 · c(Aluminium) = 0,90 · c(Eisen) = 0,45 (in kJ/(kg·K))',
+  {id:'3b', variants:[
+   {q:'Am Strand ist der Sand mittags heiß, das Meerwasser aber noch kühl. Woran liegt das vor allem?', data:'', options:['Wasser hat eine größere spezifische Wärmekapazität als Sand.','Der Sand bekommt mehr Sonne ab.','Wasser reflektiert das ganze Licht.','Sand hat eine größere spezifische Wärmekapazität als Wasser.'], answer:0,
+    hint:'Welcher Stoff braucht viel Wärme, um 1 K wärmer zu werden?', explain:'Wasser hat eine sehr große spezifische Wärmekapazität. Es braucht viel Energie, um sich zu erwärmen – darum bleibt das Meer kühler.'},
+   {q:'Welcher Stoff braucht am meisten Wärme, um 1 kg um 1 K zu erwärmen?', options:['Eisen','Aluminium','Wasser','Alle gleich viel'], answer:2,
+    hint:'Schau auf die Werte für c.', explain:'Wasser hat mit 4,19 kJ/(kg·K) die größte spezifische Wärmekapazität.'}
+  ],
+   cat:'rechnen', type:'mc', q:'Gleich viel Wasser, Aluminium und Eisen (je 1 kg) bekommen gleich viel Wärme. Welcher Stoff wird am wärmsten?', data:'c(Wasser) = 4,19 · c(Aluminium) = 0,90 · c(Eisen) = 0,45 (in kJ/(kg·K))',
    options:['Wasser','Aluminium','Eisen','Alle werden gleich warm.'], answer:2,
    hint:'Die spezifische Wärmekapazität gibt an, wie viel Wärme 1 kg braucht, um 1 K wärmer zu werden. Wer braucht am wenigsten?',
    explain:'Eisen hat die kleinste spezifische Wärmekapazität. Mit derselben Wärme steigt seine Temperatur am stärksten. Wasser erwärmt sich am wenigsten – es kann sehr viel Energie speichern.'}
@@ -267,12 +309,24 @@ var STATIONS = [
  story:'„Das Barometer fällt weiter“, funkt Dr. Weber. „Wärmere Luft kann mehr Wasserdampf aufnehmen – deshalb regnet es so heftig. Schau dir an, was mit dem Wasser in der Atmosphäre passiert.“',
  reward:'1',
  items:[
-  {id:'4a', cat:'aggr', type:'assign', q:'Welche Aggregatzustandsänderung findet jeweils statt?',
+  {id:'4a', variants:[
+   {rows:[['Eiszapfen tropfen in der Sonne.',0],['Eine Brille beschlägt in der warmen Küche.',3],['Nasse Wäsche trocknet auf der Leine.',2],['Ein See friert im Winter zu.',1],['An der Fensterscheibe bilden sich Eisblumen direkt aus Wasserdampf.',4]],
+    hint:'Beschlagen: Wasserdampf wird wieder flüssig. Eisblumen: gasförmig → fest.', explain:'Eiszapfen: Schmelzen. Brille: Kondensieren. Wäsche: Verdampfen (Verdunsten). See: Erstarren. Eisblumen: Resublimieren.'},
+   {rows:[['Über dem kühlen Fluss bildet sich Nebel.',3],['Schnee taut im Frühling.',0],['Wasser im Kochtopf siedet.',2],['Regen gefriert auf der Straße zu Glatteis.',1],['Im Gefrierfach bildet sich Reif aus Wasserdampf.',4]],
+    hint:'Nebel sind winzige Wassertröpfchen aus Wasserdampf.', explain:'Nebel: Kondensieren. Schnee: Schmelzen. Kochtopf: Verdampfen. Glatteis: Erstarren. Reif: Resublimieren.'}
+  ],
+   cat:'aggr', type:'assign', q:'Welche Aggregatzustandsänderung findet jeweils statt?',
    choices:['Schmelzen','Erstarren','Verdampfen','Kondensieren','Resublimieren'],
    rows:[['Eine Pfütze trocknet in der Sonne.',2],['Aus Wasserdampf bilden sich Wolkentröpfchen.',3],['In einer Gewitterwolke gefriert Wasser zu Hagel.',1],['Ein Gletscher taut im Sommer.',0],['An kalten Morgen bildet sich Raureif direkt aus Wasserdampf.',4]],
    hint:'Raureif entsteht ohne flüssige Zwischenstufe direkt aus dem Gas.',
    explain:'Pfütze: Verdampfen (Verdunsten). Wolken: Kondensieren. Hagel: Erstarren. Gletscher: Schmelzen. Raureif: Resublimieren (gasförmig → fest).'},
-  {id:'4b', cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 3 kg Wasser bei 100 °C vollständig zu verdampfen?', data:'qᵥ(Wasser) = 2256 kJ/kg', unit:'kJ', answer:6768, tol:1,
+  {id:'4b', variants:[
+   {q:'Wie viel Wärme braucht man, um 0,5 kg Wasser bei 100 °C vollständig zu verdampfen?', unit:'kJ', answer:1128, tol:1,
+    hint:'Q = qᵥ · m', explain:'Q = 2256 kJ/kg · 0,5 kg = 1128 kJ.'},
+   {q:'In einer Gewitterwolke kondensieren 2 kg Wasserdampf. Wie viel Wärme wird dabei frei?', unit:'kJ', answer:4512, tol:1,
+    hint:'Beim Kondensieren wird genauso viel Wärme frei, wie beim Verdampfen gebraucht wird: Q = qᵥ · m', explain:'Q = 2256 kJ/kg · 2 kg = 4512 kJ. Diese Energie treibt Gewitter an.'}
+  ],
+   cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 3 kg Wasser bei 100 °C vollständig zu verdampfen?', data:'qᵥ(Wasser) = 2256 kJ/kg', unit:'kJ', answer:6768, tol:1,
    hint:'Beim Verdampfen bleibt die Temperatur gleich. Q = qᵥ · m',
    explain:'Q = 2256 kJ/kg · 3 kg = 6768 kJ. Beim Kondensieren wird genau diese Wärme wieder frei.'}
  ],
@@ -283,16 +337,34 @@ var STATIONS = [
  story:'Im Regal steht ein dicker Klimaatlas. Auf dem Umschlag: ein Satellitenbild der Erde, halb im Sonnenlicht. Ein Lesezeichen steckt beim Kapitel „Strahlungshaushalt der Erde“.',
  reward:'7',
  items:[
-  {id:'5a', cat:'strahl', type:'mc', q:'Wie gelangt die Energie der Sonne zur Erde?',
+  {id:'5a', variants:[
+   {q:'Warum kann Wärmeleitung die Energie der Sonne nicht zur Erde bringen?', options:['Weil die Sonne zu heiß ist.','Weil im Weltraum fast keine Teilchen sind, die sich anstoßen könnten.','Weil Licht zu schnell ist.','Weil sich die Erde dreht.'], answer:1,
+    hint:'Wärmeleitung braucht Teilchen, die sich anstoßen.', explain:'Für Wärmeleitung (und Strömung) braucht man einen Stoff. Im fast leeren Weltraum funktioniert nur Strahlung.'},
+   {q:'Wie gibt die Erde Energie an das Weltall ab?', options:['Durch Wärmeströmung','Durch Wärmeleitung','Durch Wärmestrahlung','Gar nicht'], answer:2,
+    hint:'Auch hier: Zwischen Erde und Weltall gibt es kaum Teilchen.', explain:'Die Erde strahlt Wärmestrahlung (Infrarotstrahlung) ins Weltall ab.'}
+  ],
+   cat:'strahl', type:'mc', q:'Wie gelangt die Energie der Sonne zur Erde?',
    options:['Durch Wärmeleitung','Durch Wärmeströmung','Durch Strahlung','Durch alle drei Arten gleichzeitig'], answer:2,
    hint:'Zwischen Sonne und Erde ist fast leerer Raum – ohne Teilchen.',
    explain:'Im Weltraum gibt es keine Teilchen, die Wärme leiten oder strömen könnten. Die Energie kommt nur durch Strahlung zur Erde.'},
-  {id:'5b', cat:'strahl', type:'assign', q:'Wie groß ist das Rückstrahlvermögen dieser Oberflächen?',
+  {id:'5b', variants:[
+   {rows:[['Gletschereis',0],['dunkler Ackerboden',2],['eine geschlossene Wolkendecke',0],['Asphaltstraße',2]],
+    hint:'Hell = viel Reflexion, dunkel = wenig Reflexion.', explain:'Eis und Wolken sind hell und reflektieren viel. Ackerboden und Asphalt sind dunkel und absorbieren viel.'},
+   {rows:[['Neuschnee auf einem Berg',0],['heller Sandstrand',1],['Laubwald im Sommer',2],['Ozean',2]],
+    hint:'Hell = viel Reflexion, dunkel = wenig Reflexion.', explain:'Schnee reflektiert am meisten, Sand mittel, Wald und Ozean wenig.'}
+  ],
+   cat:'strahl', type:'assign', q:'Wie groß ist das Rückstrahlvermögen dieser Oberflächen?',
    choices:['hoch','mittel','niedrig'],
    rows:[['frischer Schnee',0],['Wüstensand',1],['Nadelwald',2],['offenes Meer',2]],
    hint:'Helle Flächen reflektieren viel Strahlung, dunkle absorbieren viel.',
    explain:'Schnee reflektiert den größten Teil des Sonnenlichts. Sand reflektiert etwa ein Drittel. Wald und Meer sind dunkel und absorbieren den größten Teil.'},
-  {id:'5c', cat:'strahl', type:'mc', q:'Die Temperatur der Erde bleibt über lange Zeit gleich, wenn …',
+  {id:'5c', variants:[
+   {q:'Die Erde nimmt mehr Energie von der Sonne auf, als sie abstrahlt. Was passiert?', options:['Sie kühlt ab.','Ihre Temperatur bleibt gleich.','Sie erwärmt sich.','Sie reflektiert automatisch mehr.'], answer:2,
+    hint:'Mehr rein als raus – was passiert mit der thermischen Energie?', explain:'Wenn mehr Energie aufgenommen als abgegeben wird, steigt die thermische Energie – die Erde erwärmt sich.'},
+   {q:'Was bedeutet „Strahlungsgleichgewicht“ der Erde?', options:['Die Erde reflektiert genau die Hälfte des Lichts.','Aufgenommene und abgegebene Energie sind gleich groß.','Tag und Nacht sind gleich lang.','Die Sonne strahlt immer gleich stark.'], answer:1,
+    hint:'Gleichgewicht zwischen was und was?', explain:'Im Strahlungsgleichgewicht gibt die Erde genauso viel Energie ab, wie sie aufnimmt. Dann bleibt die Temperatur konstant.'}
+  ],
+   cat:'strahl', type:'mc', q:'Die Temperatur der Erde bleibt über lange Zeit gleich, wenn …',
    options:['die Erde keine Energie abgibt.','die Erde genauso viel Energie abstrahlt, wie sie von der Sonne aufnimmt.','die Sonne weniger Energie schickt.','die Erde alles Sonnenlicht reflektiert.'], answer:1,
    hint:'Denk an eine Badewanne: Wann bleibt der Wasserstand gleich?',
    explain:'Strahlungsgleichgewicht: Aufgenommene und abgegebene Energie sind gleich groß. Gibt die Erde weniger ab, als sie aufnimmt, erwärmt sie sich.'}
@@ -305,12 +377,24 @@ var STATIONS = [
  story:'Im Messlabor ist es eiskalt an den Füßen, obwohl die Heizung läuft. Der Heizkörper steht an der Wand gegenüber vom Fenster.',
  reward:'K',
  items:[
-  {id:'7a', cat:'uebertr', type:'assign', q:'Welche Art der Wärmeübertragung liegt vor?',
+  {id:'7a', variants:[
+   {rows:[['Ein Lagerfeuer wärmt die Hände aus 2 m Entfernung.',2],['Ein Metalllöffel im heißen Tee wird am Griff warm.',0],['Warmes Wasser steigt im Kochtopf nach oben.',1],['Wind bringt warme Luft aus dem Süden.',1]],
+    hint:'Strömung: Flüssigkeit oder Gas bewegt sich mit. Leitung: Teilchen stoßen sich an. Strahlung: braucht keinen Stoff.', explain:'Lagerfeuer: Strahlung. Löffel: Leitung. Kochtopf und Wind: Strömung.'},
+   {rows:[['Die Weihnachtspyramide dreht sich über den Kerzen.',1],['Der Teer auf der Straße wird in der Sonne weich.',2],['Die Herdplatte erwärmt den Topfboden.',0],['Eine Infrarotlampe wärmt.',2]],
+    hint:'Strömung: Flüssigkeit oder Gas bewegt sich mit. Leitung: Teilchen stoßen sich an. Strahlung: braucht keinen Stoff.', explain:'Pyramide: Strömung (aufsteigende warme Luft). Teer und Infrarotlampe: Strahlung. Herdplatte: Leitung.'}
+  ],
+   cat:'uebertr', type:'assign', q:'Welche Art der Wärmeübertragung liegt vor?',
    choices:['Wärmeleitung','Wärmeströmung','Wärmestrahlung'],
    rows:[['Warme Luft steigt über dem Heizkörper auf.',1],['Der Metallgriff des Wasserkessels wird heiß.',0],['Die Sonne wärmt dein Gesicht durch das Fenster.',2],['Der Golfstrom bringt warmes Wasser nach Europa.',1]],
    hint:'Strömung: Teilchen bewegen sich mit (Flüssigkeiten, Gase). Leitung: Teilchen stoßen sich an. Strahlung: braucht keinen Stoff.',
    explain:'Aufsteigende Luft und Meeresströmungen: Wärmeströmung. Metallgriff: Wärmeleitung. Sonne: Wärmestrahlung.'},
-  {id:'7b', cat:'uebertr', type:'mc', q:'Wo sollte der Heizkörper stehen, damit niemand kalte Füße bekommt?',
+  {id:'7b', variants:[
+   {q:'Warum ist es in einem Zimmer unter der Decke wärmer als am Boden?', options:['Warme Luft steigt auf, kalte Luft sinkt ab.','Die Decke strahlt Wärme ab.','Kalte Luft steigt nach oben.','Der Boden leitet Wärme besonders gut.'], answer:0,
+    hint:'Wärmeströmung: Was macht warme Luft?', explain:'Warme Luft hat eine geringere Dichte und steigt auf. Kalte Luft sinkt ab.'},
+   {q:'Wo legt man den Kühlakku in einer Kühlbox am besten hin?', options:['Oben – die kalte Luft sinkt nach unten und kühlt alles.','Unten – kalte Luft steigt nach oben.','In die Mitte – nur dort wirkt er.','Das ist egal.'], answer:0,
+    hint:'Kalte Luft steigt oder sinkt?', explain:'Kalte Luft sinkt nach unten. Liegt der Akku oben, entsteht eine Strömung, die die ganze Box kühlt.'}
+  ],
+   cat:'uebertr', type:'mc', q:'Wo sollte der Heizkörper stehen, damit niemand kalte Füße bekommt?',
    options:['Gegenüber vom Fenster','Unter dem Fenster','In der Zimmermitte','Das ist egal.'], answer:1,
    hint:'Am kalten Fenster kühlt Luft ab. Was macht kalte Luft?',
    explain:'Steht die Heizung unter dem Fenster, wird die am Fenster abgekühlte Luft sofort wieder erwärmt und steigt auf. Sonst sinkt die kalte Luft ab und strömt am Boden entlang.'}
@@ -322,11 +406,23 @@ var STATIONS = [
  story:'An der Wand lehnen Dämmplatten für die Renovierung. Darüber hängt ein Foto vom letzten Winter: lockerer Schnee, aus dem dunkle Steine herausschauen. Um die Steine herum ist der Schnee schon weggeschmolzen.',
  reward:'L',
  items:[
-  {id:'8a', cat:'uebertr', type:'mc', q:'Warum dämmen Styropor und eine lockere Schneedecke so gut?',
+  {id:'8a', variants:[
+   {q:'Warum hält eine Daunenjacke so warm?', options:['Daunen erzeugen selbst Wärme.','Zwischen den Daunen ist viel Luft eingeschlossen, die Wärme schlecht leitet.','Daunen reflektieren die Kälte.','Daunen sind besonders schwer.'], answer:1,
+    hint:'Was steckt zwischen den Federn?', explain:'Eingeschlossene Luft ist ein schlechter Wärmeleiter. Die Körperwärme geht nur langsam verloren.'},
+   {q:'Warum haben moderne Fenster zwei oder drei Glasscheiben mit Abstand?', options:['Damit sie stabiler sind.','Das Gas zwischen den Scheiben leitet Wärme schlecht.','Damit mehr Licht hereinkommt.','Weil Glas Wärme besonders gut leitet.'], answer:1,
+    hint:'Was ist zwischen den Scheiben – und wie gut leitet es Wärme?', explain:'Zwischen den Scheiben ist Luft oder ein Edelgas. Gase leiten Wärme schlecht – das Fenster dämmt.'}
+  ],
+   cat:'uebertr', type:'mc', q:'Warum dämmen Styropor und eine lockere Schneedecke so gut?',
    options:['Sie sind besonders kalt.','Sie enthalten viel eingeschlossene Luft – Luft leitet Wärme schlecht.','Sie reflektieren die Wärmeströmung.','Sie sind schwer.'], answer:1,
    hint:'Welcher Stoff steckt in beiden in vielen kleinen Hohlräumen?',
    explain:'Eingeschlossene Luft ist ein schlechter Wärmeleiter und kann nicht strömen. Deshalb geht durch die Dämmung wenig thermische Energie verloren.'},
-  {id:'8b', cat:'uebertr', type:'mc', q:'Warum schmilzt der Schnee um die dunklen Steine schneller?',
+  {id:'8b', variants:[
+   {q:'Welches Auto heizt sich in der Sommersonne am stärksten auf?', options:['ein weißes','ein silbernes','ein schwarzes','alle gleich stark'], answer:2,
+    hint:'Welche Farbe absorbiert am meisten Strahlung?', explain:'Dunkle Oberflächen absorbieren am meisten Strahlung und werden am wärmsten.'},
+   {q:'Warum tragen Menschen in heißen Ländern oft helle Kleidung?', options:['Helle Stoffe reflektieren mehr Sonnenstrahlung.','Helle Stoffe absorbieren mehr Strahlung.','Helle Stoffe leiten Wärme besser.','Das ist physikalisch egal.'], answer:0,
+    hint:'Hell oder dunkel – was reflektiert mehr?', explain:'Helle Stoffe reflektieren einen großen Teil der Strahlung und erwärmen sich weniger.'}
+  ],
+   cat:'uebertr', type:'mc', q:'Warum schmilzt der Schnee um die dunklen Steine schneller?',
    options:['Dunkle Steine absorbieren mehr Sonnenstrahlung, werden wärmer und geben die Wärme an den Schnee ab.','Dunkle Steine sind innen warm.','Dunkle Steine reflektieren mehr Strahlung auf den Schnee.','Steine leiten Kälte schlechter.'], answer:0,
    hint:'Denk an ein schwarzes und ein weißes T-Shirt in der Sonne.',
    explain:'Dunkle Oberflächen absorbieren den größten Teil der Strahlung und wandeln sie in thermische Energie um. Helle reflektieren mehr.'}
@@ -338,15 +434,33 @@ var STATIONS = [
  story:'Auf dem Monitor läuft noch die Messung deines Vorgängers: Er hat Eis mit −20 °C gleichmäßig erwärmt, bis das Wasser kochte und verdampfte.',
  reward:'I',
  items:[
-  {id:'9a', cat:'aggr', type:'mc', q:'In welchen Abschnitten bleibt die Temperatur konstant?', fig:'curve',
+  {id:'9a', variants:[
+   {q:'In welchem Abschnitt liegt Wasser nur flüssig vor?', options:['A','B','C','E'], answer:2,
+    hint:'Zwischen 0 °C und 100 °C …', explain:'In C ist alles Eis geschmolzen und das Wasser siedet noch nicht – es ist nur flüssig.'},
+   {q:'In welchem Abschnitt siedet das Wasser?', options:['B','C','D','E'], answer:2,
+    hint:'Sieden bei 100 °C – die Temperatur bleibt dabei konstant.', explain:'In D bleibt die Temperatur bei 100 °C – das Wasser siedet und verdampft.'}
+  ],
+   cat:'aggr', type:'mc', q:'In welchen Abschnitten bleibt die Temperatur konstant?', fig:'curve',
    options:['A und C','B und D','C und E','In keinem Abschnitt'], answer:1,
    hint:'Suche die waagerechten Stücke der Kurve.',
    explain:'In B schmilzt das Eis (0 °C), in D siedet das Wasser (100 °C). Dort bleibt die Temperatur gleich.'},
-  {id:'9b', cat:'aggr', type:'mc', q:'Warum steigt die Temperatur in Abschnitt B nicht, obwohl weiter geheizt wird?', fig:'curve',
+  {id:'9b', variants:[
+   {q:'Warum dauert Abschnitt D viel länger als Abschnitt B?', options:['Die Heizplatte wird schwächer.','Die Verdampfungswärme von Wasser (2256 kJ/kg) ist viel größer als die Schmelzwärme (334 kJ/kg).','Wasser siedet langsam, weil es leichter ist.','Das Thermometer reagiert verzögert.'], answer:1,
+    hint:'Vergleiche qᵥ und qₛ von Wasser.', explain:'Zum Verdampfen braucht Wasser fast 7-mal so viel Wärme wie zum Schmelzen. Bei gleicher Heizleistung dauert D deshalb viel länger.'},
+   {q:'Was passiert in Abschnitt D mit der zugeführten Wärme?', options:['Sie erhöht die Temperatur.','Sie geht verloren.','Sie wird gebraucht, um die Teilchen voneinander zu lösen – das Wasser verdampft.','Sie wird in Kälte umgewandelt.'], answer:2,
+    hint:'Die Temperatur bleibt gleich – wofür wird die Energie dann gebraucht?', explain:'Beim Sieden löst die Wärme die Teilchen voneinander. Die Teilchen werden nicht schneller, die Temperatur bleibt bei 100 °C.'}
+  ],
+   cat:'aggr', type:'mc', q:'Warum steigt die Temperatur in Abschnitt B nicht, obwohl weiter geheizt wird?', fig:'curve',
    options:['Die Heizplatte ist kurz aus.','Die zugeführte Wärme wird gebraucht, um den Teilchenverbund zu lösen – die Teilchen werden nicht schneller.','Das Thermometer ist kaputt.','Das Eis gibt Wärme ab.'], answer:1,
    hint:'Was passiert beim Schmelzen mit der Anordnung der Teilchen?',
    explain:'Beim Schmelzen wird die Energie gebraucht, um die feste Anordnung der Teilchen aufzulösen. Ihre Bewegung – und damit die Temperatur – nimmt nicht zu.'},
-  {id:'9c', cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 2 kg Eis von 0 °C vollständig zu schmelzen?', data:'qₛ(Eis) = 334 kJ/kg', unit:'kJ', answer:668, tol:1,
+  {id:'9c', variants:[
+   {q:'Wie viel Wärme braucht man, um 250 g Eis von 0 °C vollständig zu schmelzen?', unit:'kJ', answer:83.5, tol:0.2,
+    hint:'Erst 250 g in kg umrechnen. Dann Q = qₛ · m', explain:'Q = 334 kJ/kg · 0,25 kg = 83,5 kJ.'},
+   {q:'Einem Eisblock von 0 °C werden 167 kJ Wärme zugeführt. Wie viel Eis schmilzt?', unit:'kg', answer:0.5, tol:0.01,
+    hint:'Q = qₛ · m, also m = Q : qₛ', explain:'m = 167 kJ : 334 kJ/kg = 0,5 kg.'}
+  ],
+   cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 2 kg Eis von 0 °C vollständig zu schmelzen?', data:'qₛ(Eis) = 334 kJ/kg', unit:'kJ', answer:668, tol:1,
    hint:'Beim Schmelzen bleibt die Temperatur gleich: Q = qₛ · m',
    explain:'Q = 334 kJ/kg · 2 kg = 668 kJ.'}
  ],
@@ -357,11 +471,23 @@ var STATIONS = [
  story:'Unter einer Glasglocke liegt eine kleine Erdkugel, darüber hängt eine Lampe. Auf einem Schild steht: „Modellversuch Treibhauseffekt“.',
  reward:'M',
  items:[
-  {id:'10a', cat:'treib', type:'mc', q:'Ohne den natürlichen Treibhauseffekt läge die mittlere Temperatur an der Erdoberfläche bei etwa …',
+  {id:'10a', variants:[
+   {q:'Wie warm ist es heute im Mittel an der Erdoberfläche?', options:['etwa −18 °C','etwa 0 °C','etwa +15 °C','etwa +33 °C'], answer:2,
+    hint:'Mit Treibhauseffekt ist es angenehm warm.', explain:'Dank des natürlichen Treibhauseffekts liegt die Mitteltemperatur bei etwa +15 °C statt −18 °C.'},
+   {q:'Um wie viel Kelvin macht der natürliche Treibhauseffekt die Erde ungefähr wärmer?', options:['um 1,5 K','um 15 K','um 33 K','um 100 K'], answer:2,
+    hint:'Von −18 °C auf +15 °C …', explain:'Von −18 °C auf +15 °C sind es etwa 33 K.'}
+  ],
+   cat:'treib', type:'mc', q:'Ohne den natürlichen Treibhauseffekt läge die mittlere Temperatur an der Erdoberfläche bei etwa …',
    options:['−18 °C','0 °C','+15 °C','+33 °C'], answer:0,
    hint:'Heute liegt die Mitteltemperatur bei etwa +15 °C. Der natürliche Treibhauseffekt macht die Erde um etwa 33 K wärmer.',
    explain:'Ohne Treibhausgase wäre es im Mittel etwa −18 °C kalt. Der natürliche Treibhauseffekt macht Leben auf der Erde erst möglich.'},
-  {id:'10b', cat:'treib', type:'assign', q:'Richtig oder falsch?',
+  {id:'10b', variants:[
+   {rows:[['Ohne Treibhausgase wäre es auf der Erde lebensfeindlich kalt.',0],['Wasserdampf ist ein Treibhausgas.',0],['Treibhausgase halten das Sonnenlicht vollständig ab.',1],['Durch das Abholzen von Wäldern gelangt zusätzliches CO₂ in die Luft.',0],['Der anthropogene Treibhauseffekt ist ohne den Menschen entstanden.',1]],
+    hint:'„Anthropogen“ heißt: vom Menschen verursacht.', explain:'Sonnenlicht kommt größtenteils durch. Der anthropogene Treibhauseffekt wird vom Menschen verursacht, z. B. durch Verbrennen fossiler Stoffe und Abholzung.'},
+   {rows:[['Methan aus der Landwirtschaft verstärkt den Treibhauseffekt.',0],['Treibhausgase strahlen Wärmestrahlung auch zur Erde zurück.',0],['Mehr CO₂ führt dazu, dass mehr Energie ins All entweicht.',1],['Der anthropogene Treibhauseffekt wird vom Menschen verursacht.',0],['Treibhausgase gibt es nur in der Nähe von Fabriken.',1]],
+    hint:'Treibhausgase halten Energie zurück – sie lassen nicht mehr hinaus.', explain:'Mehr Treibhausgase bedeuten: weniger Energie entweicht ins All. Treibhausgase verteilen sich in der ganzen Atmosphäre.'}
+  ],
+   cat:'treib', type:'assign', q:'Richtig oder falsch?',
    choices:['richtig','falsch'],
    rows:[['Treibhausgase lassen das Sonnenlicht größtenteils durch.',0],['Treibhausgase nehmen Wärmestrahlung der Erde auf und strahlen einen Teil zurück zur Erde.',0],['Der Treibhauseffekt ist grundsätzlich schädlich.',1],['Beim Verbrennen von Kohle, Erdöl und Erdgas entsteht CO₂, das den Treibhauseffekt verstärkt.',0],['Das Ozonloch ist die Ursache des Treibhauseffekts.',1]],
    hint:'Unterscheide den natürlichen Treibhauseffekt vom zusätzlichen, vom Menschen verursachten.',
@@ -374,11 +500,23 @@ var STATIONS = [
  story:'An der Wand hängt eine Weltkarte mit roten Punkten: Grönland, Arktis, Sibirien, Amazonas, Korallenriffe. Darüber steht in großer Schrift: „KIPPELEMENTE“.',
  reward:'A',
  items:[
-  {id:'11a', cat:'strahl', type:'mc', q:'Das Meereis in der Arktis schmilzt. Was passiert dann?',
+  {id:'11a', variants:[
+   {q:'In den Alpen liegt im Winter immer seltener Schnee. Wie wirkt sich das auf die Erwärmung aus?', options:['Der dunklere Boden absorbiert mehr Strahlung – die Erwärmung verstärkt sich.','Der Boden reflektiert mehr – es wird kühler.','Das hat keinen Einfluss.','Dadurch fällt automatisch mehr Schnee.'], answer:0,
+    hint:'Schnee hat ein hohes Rückstrahlvermögen, Boden ein niedriges.', explain:'Ohne Schnee ist die Oberfläche dunkler. Sie absorbiert mehr Strahlung – die Erwärmung verstärkt sich selbst.'},
+   {q:'Was beschreibt die Eis-Albedo-Rückkopplung?', options:['Eis kühlt die Luft durch Wärmeleitung.','Weniger Eis → weniger Reflexion → mehr Erwärmung → noch weniger Eis.','Mehr Eis → mehr Absorption → Erwärmung.','Eis entsteht durch Reflexion.'], answer:1,
+    hint:'Albedo bedeutet Rückstrahlvermögen.', explain:'Schmilzt Eis, wird weniger Strahlung reflektiert. Die Erde erwärmt sich stärker und noch mehr Eis schmilzt.'}
+  ],
+   cat:'strahl', type:'mc', q:'Das Meereis in der Arktis schmilzt. Was passiert dann?',
    options:['Das dunkle Meer reflektiert mehr Strahlung, es wird kühler.','Das dunkle Meer absorbiert mehr Strahlung, es wird wärmer – noch mehr Eis schmilzt.','Nichts, weil Meereis schwimmt.','Die Sonne scheint weniger stark.'], answer:1,
    hint:'Eis hat ein hohes Rückstrahlvermögen, offenes Meer ein niedriges.',
    explain:'Das ist die Eis-Albedo-Rückkopplung: Weniger Eis → weniger Reflexion → mehr Absorption → mehr Erwärmung → noch weniger Eis. Die Erwärmung verstärkt sich selbst.'},
-  {id:'11b', cat:'treib', type:'mc', q:'Was ist ein Kippelement?',
+  {id:'11b', variants:[
+   {q:'Welches davon ist ein Kippelement des Klimasystems?', options:['Der Grönländische Eisschild','Ein einzelnes Gewitter','Die Elbe bei Dresden','Der Mond'], answer:0,
+    hint:'Ein großer Teil des Klimasystems, der nach einer Schwelle unumkehrbar kippen kann.', explain:'Der Grönländische Eisschild ist ein Kippelement: Schmilzt er über eine Schwelle hinaus, lässt sich das kaum aufhalten.'},
+   {q:'Warum sind tauende Permafrostböden gefährlich für das Klima?', options:['Sie setzen gespeichertes CO₂ und Methan frei und verstärken so den Treibhauseffekt.','Sie machen die Oberfläche heller.','Sie kühlen die Atmosphäre ab.','Sie haben keinen Einfluss.'], answer:0,
+    hint:'Im gefrorenen Boden sind Pflanzenreste gespeichert. Was entsteht, wenn sie verrotten?', explain:'Tauender Permafrost setzt CO₂ und Methan frei – das verstärkt den Treibhauseffekt zusätzlich.'}
+  ],
+   cat:'treib', type:'mc', q:'Was ist ein Kippelement?',
    options:['Ein Messgerät, das umkippt, wenn es zu warm wird.','Ein Teil des Klimasystems, der sich nach dem Überschreiten einer Schwelle stark und oft unumkehrbar verändert.','Eine Wetterlage, die schnell wechselt.','Ein Treibhausgas.'], answer:1,
    hint:'Denk an ein Glas, das du langsam über die Tischkante schiebst.',
    explain:'Kippelemente verändern sich zunächst kaum. Ist eine Schwelle überschritten, kippen sie in einen neuen Zustand – und lassen sich kaum zurückholen.'}
@@ -388,30 +526,48 @@ var STATIONS = [
 },
 /* ---------- BONUS: Pegelhäuschen ---------- */
 {id:'b1', room:3, nr:'B1', x:24, y:70, label:'Kühlbox', title:'Bonus 1 · Die Kühlbox',
- story:'In der Kühlbox liegen 200 g Eis mit −10 °C. Wenn du es in ein Glas legst, wird daraus Wasser mit 20 °C. Zerlege den Vorgang in drei Schritte.',
+ story:'In der Kühlbox liegt Eis aus dem Gefrierschrank. Kommt es in ein Glas, wird daraus Wasser. Zerlege den Vorgang in drei Schritte: Eis erwärmen, Eis schmelzen, Wasser erwärmen.',
  reward:'★', bonus:true,
  items:[
-  {id:'B1', cat:'rechnen', type:'num', q:'Berechne die insgesamt aufgenommene Wärme Q.', data:'c(Eis) = 2,1 kJ/(kg·K) · qₛ = 334 kJ/kg · c(Wasser) = 4,19 kJ/(kg·K)', unit:'kJ', answer:87.76, tol:0.6,
+  {id:'B1', variants:[
+   {q:'500 g Eis mit −20 °C werden zu Wasser mit 10 °C. Berechne die insgesamt aufgenommene Wärme Q.', answer:208.95, tol:0.6,
+    hint:'Q₁: Eis von −20 °C auf 0 °C. Q₂: schmelzen. Q₃: Wasser von 0 °C auf 10 °C. m = 0,5 kg.', explain:'Q₁ = 2,1 · 0,5 · 20 = 21 kJ; Q₂ = 334 · 0,5 = 167 kJ; Q₃ = 4,19 · 0,5 · 10 ≈ 21,0 kJ; Q ≈ 209 kJ.'},
+   {q:'100 g Eis mit −5 °C werden zu Wasser mit 40 °C. Berechne die insgesamt aufgenommene Wärme Q.', answer:51.21, tol:0.5,
+    hint:'Q₁: Eis von −5 °C auf 0 °C. Q₂: schmelzen. Q₃: Wasser von 0 °C auf 40 °C. m = 0,1 kg.', explain:'Q₁ = 2,1 · 0,1 · 5 ≈ 1,1 kJ; Q₂ = 334 · 0,1 = 33,4 kJ; Q₃ = 4,19 · 0,1 · 40 ≈ 16,8 kJ; Q ≈ 51,2 kJ.'}
+  ],
+   cat:'rechnen', type:'num', q:'200 g Eis mit −10 °C werden zu Wasser mit 20 °C. Berechne die insgesamt aufgenommene Wärme Q.', data:'c(Eis) = 2,1 kJ/(kg·K) · qₛ = 334 kJ/kg · c(Wasser) = 4,19 kJ/(kg·K)', unit:'kJ', answer:87.76, tol:0.6,
    hint:'Q₁: Eis von −10 °C auf 0 °C erwärmen. Q₂: Eis schmelzen. Q₃: Wasser von 0 °C auf 20 °C erwärmen. Q = Q₁ + Q₂ + Q₃. Rechne 200 g in kg um.',
    explain:'Q₁ = 2,1 · 0,2 · 10 = 4,2 kJ; Q₂ = 334 · 0,2 = 66,8 kJ; Q₃ = 4,19 · 0,2 · 20 ≈ 16,8 kJ; Q ≈ 87,8 kJ. Das Schmelzen braucht etwa drei Viertel der Wärme.'}
  ],
  log:null
 },
 {id:'b2', room:3, nr:'B2', x:55, y:52, label:'Laptop', title:'Bonus 2 · Messdaten auf dem Laptop',
- story:'Auf dem Laptop sind Messwerte gespeichert: 0,5 kg einer Flüssigkeit wurden erwärmt.',
+ story:'Auf dem Laptop sind Messwerte eines Erwärmungsversuchs gespeichert. Q und ΔT sind direkt proportional.',
  reward:'★', bonus:true,
  items:[
-  {id:'B2', cat:'rechnen', type:'num', fig:'table', q:'Bestimme aus dem Anstieg die spezifische Wärmekapazität c der Flüssigkeit.', unit:'kJ/(kg·K)', answer:4.2, tol:0.11,
+  {id:'B2', variants:[
+   {table:'<table class="tbl"><tr><th>ΔT in K</th><td>5</td><td>10</td><td>15</td><td>20</td></tr><tr><th>Q in kJ</th><td>2</td><td>4</td><td>6</td><td>8</td></tr></table><p style="margin:0 0 12px;font-size:15px">Masse der Flüssigkeit: m = 0,2 kg</p>', answer:2.0, tol:0.06,
+    hint:'Anstieg a = Q / ΔT = c · m. Dann c = a : m.', explain:'a = 8 kJ / 20 K = 0,4 kJ/K. c = 0,4 kJ/K : 0,2 kg = 2,0 kJ/(kg·K). Das passt zu Speiseöl.'},
+   {q:'Bestimme aus dem Anstieg die spezifische Wärmekapazität c des Metalls.', table:'<table class="tbl"><tr><th>ΔT in K</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>Q in kJ</th><td>9</td><td>18</td><td>27</td><td>36</td></tr></table><p style="margin:0 0 12px;font-size:15px">Masse des Metallstücks: m = 1 kg</p>', answer:0.9, tol:0.03,
+    hint:'Anstieg a = Q / ΔT = c · m. Dann c = a : m.', explain:'a = 36 kJ / 40 K = 0,9 kJ/K. c = 0,9 kJ/(kg·K). Das Metall ist Aluminium.'}
+  ],
+   cat:'rechnen', type:'num', fig:'table', q:'Bestimme aus dem Anstieg die spezifische Wärmekapazität c der Flüssigkeit.', unit:'kJ/(kg·K)', answer:4.2, tol:0.11,
    hint:'Q und ΔT sind proportional. Der Anstieg a = Q / ΔT entspricht c · m. Teile den Anstieg durch die Masse.',
    explain:'a = 16,8 kJ / 8 K = 2,1 kJ/K. c = a / m = 2,1 kJ/K : 0,5 kg = 4,2 kJ/(kg·K). Die Flüssigkeit ist also Wasser.'}
  ],
  log:null
 },
 {id:'b3', room:3, nr:'B3', x:82, y:38, label:'Elbe', title:'Bonus 3 · Energie im Meer',
- story:'Dr. Weber: „Stell dir ein Stück Meer vor, 100 m mal 100 m groß. Die oberen 10 m Wasser haben eine Masse von 100 000 t. Sie erwärmen sich in einem Sommer um 0,5 K.“',
+ story:'Dr. Weber: „Wasser speichert riesige Energiemengen – deshalb sind Meere und Seen so wichtig für das Klima. Rechne selbst nach!“',
  reward:'★', bonus:true,
  items:[
-  {id:'B3', cat:'strahl', type:'num', q:'Wie viel Energie hat das Wasser aufgenommen? Gib das Ergebnis in Megajoule (MJ) an.', data:'c(Wasser) = 4,19 kJ/(kg·K) · 1 t = 1000 kg · 1 MJ = 1000 kJ', unit:'MJ', answer:209500, tol:200,
+  {id:'B3', variants:[
+   {q:'Ein See enthält 50 000 t Wasser. Im Sommer erwärmt er sich um 2 K. Wie viel Energie nimmt er auf? Gib das Ergebnis in MJ an.', answer:419000, tol:400,
+    hint:'m = 50 000 t = 50 000 000 kg. Q in kJ ausrechnen, dann durch 1000 teilen.', explain:'Q = 4,19 · 50 000 000 · 2 kJ = 419 000 000 kJ = 419 000 MJ.'},
+   {q:'Ein Schwimmbecken enthält 500 t Wasser und wird um 3 K erwärmt. Wie viel Energie ist nötig? Gib das Ergebnis in MJ an.', answer:6285, tol:10,
+    hint:'m = 500 t = 500 000 kg. Q in kJ ausrechnen, dann durch 1000 teilen.', explain:'Q = 4,19 · 500 000 · 3 kJ = 6 285 000 kJ = 6285 MJ.'}
+  ],
+   cat:'strahl', type:'num', q:'Ein Stück Meer ist 100 m mal 100 m groß. Die oberen 10 m Wasser haben eine Masse von 100 000 t und erwärmen sich in einem Sommer um 0,5 K. Wie viel Energie nehmen sie auf? Gib das Ergebnis in MJ an.', data:'c(Wasser) = 4,19 kJ/(kg·K) · 1 t = 1000 kg · 1 MJ = 1000 kJ', unit:'MJ', answer:209500, tol:200,
    hint:'m = 100 000 t = 100 000 000 kg. Q = c · m · ΔT in kJ ausrechnen, dann durch 1000 teilen.',
    explain:'Q = 4,19 kJ/(kg·K) · 100 000 000 kg · 0,5 K = 209 500 000 kJ = 209 500 MJ. So viel Energie speichert schon ein winziges Stück Meer!'}
  ],
@@ -446,7 +602,9 @@ var S = load() || fresh();
 function fresh(){ return {v:1, name:'', started:false, start:0, room:1, items:{}, done:{}, door1:false, door2:false, plan:null, planNote:'', escaped:false, escTime:0, timeUpSeen:false, funk:null}; }
 function load(){ try{ var s=localStorage.getItem(STORE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
-function it(id){ if(!S.items[id]) S.items[id]={st:'open',tries:0,hint:false}; return S.items[id]; }
+function it(id){ if(!S.items[id]) S.items[id]={st:'open',tries:0,hint:false,v:0}; return S.items[id]; }
+/* aktuelle Fassung einer Frage: Grundfrage oder eine Variante */
+function cur(q){ var r=it(q.id), all=[q].concat(q.variants||[]), k=(r.v||0)%all.length; if(k===0) return q; var o={}; for(var a in q) o[a]=q[a]; var w=all[k]; for(var b in w) o[b]=w[b]; return o; }
 
 /* =========================================================
    HILFSFUNKTIONEN
@@ -467,8 +625,8 @@ function frac(){ return Math.min(1, elapsedMs()/(TOTAL_MIN*60000)); }
 function pegel(){ return PEGEL_START + (PEGEL_END-PEGEL_START)*frac(); }
 function minutesLeft(){ return Math.max(0, Math.ceil((TOTAL_MIN*60000-elapsedMs())/60000)); }
 function stationsOf(room){ return STATIONS.filter(function(s){return s.room===room;}); }
-function stationDone(s){ return s.items.every(function(q){ var st=it(q.id).st; return st==='ok'||st==='rev'; }); }
-function itemPoints(q){ var r=it(q.id); if(r.st==='ok') return (r.tries===0&&!r.hint)?2:1; return 0; }
+function stationDone(s){ return s.items.every(function(q){ return it(q.id).st==='ok'; }); }
+function itemPoints(q){ var r=it(q.id); if(r.st!=='ok') return 0; if(r.tries===0) return r.hint?1:2; if(r.tries===1) return 1; return 0; }
 
 /* =========================================================
    FUNKSPRÜCHE
@@ -592,7 +750,7 @@ function renderIntro(){
    '„Hörst du mich? Wenn der Pegel <b>9,40 m</b> erreicht, steht die Wetterwarte unter Wasser – so hoch wie beim Hochwasser 2002. Du hast etwa <b>'+TOTAL_MIN+' Minuten</b>. Löse die Rätsel, dann kommst du raus. Alles, was du dabei lernst, landet in deinem Logbuch.“</div></div>'+
    '<div class="rules">'+
     '<div class="rule"><b>Umsehen</b>Tippe die blauen Punkte im Raum an.</div>'+
-    '<div class="rule"><b>Tipps</b>Zu jeder Frage gibt es einen Tipp. Wer ohne Tipp löst, zeigt, was er schon sicher kann.</div>'+
+    '<div class="rule"><b>Tipps &amp; Fehler</b>Zu jeder Frage gibt es einen Tipp. Ist deine Antwort falsch, bekommst du eine Erklärung und eine neue, ähnliche Frage. Das Fundstück gibt es nur für eine richtige Antwort.</div>'+
     '<div class="rule"><b>Auswertung</b>Am Ende siehst du, wo du sicher bist und was du vor der Leistungskontrolle noch üben solltest.</div>'+
    '</div>'+
    '<label class="field" for="nm">Dein Name (erscheint auf deinem Logbuch)</label>'+
@@ -673,10 +831,10 @@ function openStation(id){
   var s=STATIONS.filter(function(x){return x.id===id;})[0];
   var idx=-1;
   for(var i=0;i<s.items.length;i++){ var st=it(s.items[i].id).st; if(st==='open'){ idx=i; break; } }
-  var prog='<div class="progress" aria-hidden="true">'+s.items.map(function(q,i){ var st=it(q.id).st; return '<span class="'+(st==='ok'?'ok':st==='rev'?'rev':i===idx?'cur':'')+'"></span>'; }).join('')+'</div>';
+  var prog='<div class="progress" aria-hidden="true">'+s.items.map(function(q,i){ var st=it(q.id).st; var rr=it(q.id); return '<span class="'+(st==='ok'?(rr.tries?'rev':'ok'):i===idx?'cur':'')+'"></span>'; }).join('')+'</div>';
   var head='<span class="kicker">'+(s.bonus?'Bonusraum':'Fundstück '+s.nr)+'</span><h2>'+esc(s.title)+'</h2>'+prog;
   if(idx===-1){ showReward(s, head); return; }
-  var q=s.items[idx];
+  var q=cur(s.items[idx]);
   var h=head+(idx===0?'<div class="story">'+esc(s.story)+'</div>':'')+
     '<div class="kicker" style="color:var(--muted)">Frage '+(idx+1)+' von '+s.items.length+'</div>'+
     itemHTML(q);
@@ -687,10 +845,10 @@ function openStation(id){
 function itemHTML(q){
   var r=it(q.id), h='<p class="q">'+esc(q.q)+'</p>';
   if(q.fig==='curve') h+='<div class="fig">'+CURVE_SVG+'</div>';
-  if(q.fig==='table') h+=TABLE_HTML;
+  if(q.fig==='table') h+=(q.table||TABLE_HTML);
   if(q.data) h+='<div class="data">'+esc(q.data)+'</div>';
   if(q.type==='mc'){
-    h+='<div class="opts">'+q.options.map(function(o,i){ var w=(r.wrong||[]).indexOf(i)>=0; return '<button class="opt'+(w?' wrong':'')+'" data-i="'+i+'"'+(w?' disabled':'')+'>'+esc(o)+'</button>'; }).join('')+'</div>';
+    h+='<div class="opts">'+q.options.map(function(o,i){ return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'; }).join('')+'</div>';
   } else if(q.type==='num'){
     h+='<div class="numrow"><label for="ans" class="hidden">Antwort</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort in '+esc(q.unit)+'"><span class="unit">'+esc(q.unit)+'</span></div>';
   } else if(q.type==='assign'){
@@ -699,11 +857,10 @@ function itemHTML(q){
         q.choices.map(function(c,j){ return '<option value="'+j+'">'+esc(c)+'</option>'; }).join('')+'</select></div>';
     }).join('');
   }
-  h+='<div id="fb">'+(r.hint?'<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>':'')+'</div>';
+  h+='<div id="fb">'+(r.v?'<div class="fb hint">Neue Frage – du schaffst das!</div>':'')+'</div>';
   h+='<div class="actions">'+
     (q.type!=='mc'?'<button class="btn primary" id="chk">Prüfen</button>':'')+
-    '<button class="btn" id="hint"'+(r.hint?' disabled':'')+'>Tipp von Dr. Weber</button>'+
-    '<button class="btn'+(r.tries>=2?'':' hidden')+'" id="rev">Lösung anzeigen</button>'+
+    '<button class="btn" id="hint">Tipp von Dr. Weber</button>'+
   '</div>';
   return h;
 }
@@ -711,50 +868,48 @@ function itemHTML(q){
 function wireItem(s,q){
   var r=it(q.id);
   $('#hint',modalRoot).onclick=function(){ r.hint=true; save(); $('#fb',modalRoot).innerHTML='<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>'; this.disabled=true; };
-  $('#rev',modalRoot).onclick=function(){ r.st='rev'; save(); showSolved(s,q,false); };
-  var fail=function(msg){
-    r.tries++; save();
-    $('#fb',modalRoot).innerHTML='<div class="fb no">'+msg+'</div>'+(r.hint?'<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>':'');
-    if(r.tries>=2) $('#rev',modalRoot).classList.remove('hidden');
-  };
+  var ok=function(){ r.st='ok'; save(); showSolved(s,q); };
+  var fail=function(){ r.tries++; save(); showWrong(s,q); };
   if(q.type==='mc'){
     modalRoot.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){
       var i=+b.getAttribute('data-i');
-      if(i===q.answer){ r.st='ok'; save(); showSolved(s,q,true); }
-      else { b.classList.add('wrong'); b.disabled=true; r.wrong=(r.wrong||[]).concat([i]); fail('Leider nicht. Versuch es noch einmal'+(r.hint?'.':' – oder hol dir einen Tipp.')); }
+      if(i===q.answer) ok(); else { b.classList.add('wrong'); fail(); }
     }; });
   } else if(q.type==='num'){
     var inp=$('#ans',modalRoot); inp.focus();
     var go=function(){
       var v=parseNum(inp.value);
       if(isNaN(v)){ $('#fb',modalRoot).innerHTML='<div class="fb no">Bitte gib eine Zahl ein.</div>'; return; }
-      if(Math.abs(v-q.answer)<=q.tol){ r.st='ok'; save(); showSolved(s,q,true); }
-      else fail('Das stimmt noch nicht. Prüfe deinen Rechenweg und die Einheiten.');
+      if(Math.abs(v-q.answer)<=q.tol) ok(); else fail();
     };
     $('#chk',modalRoot).onclick=go;
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
   } else if(q.type==='assign'){
     $('#chk',modalRoot).onclick=function(){
       var sels=modalRoot.querySelectorAll('select'), wrong=0, empty=0;
-      sels.forEach(function(sel){ var i=+sel.getAttribute('data-r'), row=$('#row'+i,modalRoot);
-        row.classList.remove('wrong','right');
-        if(sel.value===''){ empty++; return; }
-        if(+sel.value===q.rows[i][1]) row.classList.add('right'); else { row.classList.add('wrong'); wrong++; } });
+      sels.forEach(function(sel){ if(sel.value==='') empty++; });
       if(empty){ $('#fb',modalRoot).innerHTML='<div class="fb no">Ordne bitte erst alle Aussagen zu.</div>'; return; }
-      if(wrong===0){ r.st='ok'; save(); showSolved(s,q,true); }
-      else fail(wrong===1?'Eine Zuordnung stimmt noch nicht (rot markiert).':wrong+' Zuordnungen stimmen noch nicht (rot markiert).');
+      sels.forEach(function(sel){ var i=+sel.getAttribute('data-r'), row=$('#row'+i,modalRoot);
+        if(+sel.value===q.rows[i][1]) row.classList.add('right'); else { row.classList.add('wrong'); wrong++; } });
+      if(wrong===0) ok(); else fail();
     };
   }
 }
 
-function showSolved(s,q,ok){
-  var last = s.items.indexOf(q)===s.items.length-1;
-  var msg = ok ? '<div class="fb yes"><b>Richtig!</b> '+esc(q.explain)+'</div>'
-               : '<div class="fb rev"><b>Lösung:</b> '+esc(solutionText(q))+'<br>'+esc(q.explain)+'</div>';
-  $('#fb',modalRoot).innerHTML=msg;
+/* Falsche Antwort: Erklärung zeigen, dann neue Variante der Frage */
+function showWrong(s,q){
+  modalRoot.querySelectorAll('.opt,select,#ans').forEach(function(e){ e.disabled=true; });
+  $('#fb',modalRoot).innerHTML='<div class="fb no"><b>Leider nicht richtig.</b> Richtig wäre: '+esc(solutionText(q))+'</div><div class="fb hint"><b>Erklärung:</b> '+esc(q.explain)+'</div>';
+  $('.actions',modalRoot).innerHTML='<button class="btn primary" id="again">Neue Frage</button>';
+  $('#again',modalRoot).onclick=function(){ var r=it(q.id); r.v=(r.v||0)+1; save(); openStation(s.id); };
+  $('#again',modalRoot).focus();
+}
+
+function showSolved(s,q){
+  var last = s.items[s.items.length-1].id===q.id;
+  $('#fb',modalRoot).innerHTML='<div class="fb yes"><b>Richtig!</b> '+esc(q.explain)+'</div>';
   modalRoot.querySelectorAll('.opt,select,#ans').forEach(function(e){ e.disabled=true; });
   if(q.type==='mc'){ var b=modalRoot.querySelector('.opt[data-i="'+q.answer+'"]'); if(b) b.classList.add('right'); }
-  if(q.type==='assign' && !ok){ modalRoot.querySelectorAll('select').forEach(function(sel){ var i=+sel.getAttribute('data-r'); sel.value=q.rows[i][1]; var row=$('#row'+i,modalRoot); row.classList.remove('wrong'); row.classList.add('right'); }); }
   $('.actions',modalRoot).innerHTML='<button class="btn primary" id="next">'+(last?'Fundstück ansehen':'Nächste Frage')+'</button>';
   $('#next',modalRoot).onclick=function(){ openStation(s.id); };
   $('#next',modalRoot).focus();
@@ -870,7 +1025,7 @@ function renderEval(){
   var toPractice=sorted.filter(function(r){return r.cls==='bad'||r.cls==='mid'||r.cls==='none';});
   var h='<div class="evalwrap">'+
    '<span class="kicker">Deine Auswertung'+(S.name?' · '+esc(S.name):'')+'</span><h1 style="font-size:38px">Wo stehst du vor der Leistungskontrolle?</h1>'+
-   '<p>Für jede Frage zählt: auf Anhieb und ohne Tipp gelöst = 2 Punkte, mit Tipp oder im zweiten Versuch = 1 Punkt, Lösung angezeigt = 0 Punkte.</p>'+
+   '<p>Für jede Frage zählt: auf Anhieb und ohne Tipp gelöst = 2 Punkte, mit Tipp oder erst bei der zweiten Frage gelöst = 1 Punkt, später gelöst = 0 Punkte.</p>'+
    '<div class="legend"><span><b style="color:var(--ok)">sitzt sicher</b> ab 80 %</span><span><b style="color:var(--mid)">fast sicher</b> ab 50 %</span><span><b style="color:var(--bad)">hier noch üben</b> unter 50 %</span></div>'+
    '<div class="cats">';
   sorted.forEach(function(r){
