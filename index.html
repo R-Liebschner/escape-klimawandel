@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Escape Room Klimawandel – Die alte Wetterwarte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4EDE0; --paper2:#EADFCB; --ink:#2B2520; --muted:#6B5F55; --line:#D8CBB5;
+  --water:#2F6B8A; --water-d:#24566F; --rust:#B5502B; --card:#FFFFFF;
+  --ok:#3D7A4C; --ok-bg:#E3F0E2; --mid:#9A6A12; --mid-bg:#F7ECD2; --bad:#B5502B; --bad-bg:#F8E1D6;
+  --serif:'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans:'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0}
+.hidden{display:none !important}
+
+/* Buttons */
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:2px solid var(--ink);background:transparent;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.rust{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn.water{background:var(--water);border-color:var(--water);color:#fff}
+.btn.small{min-height:44px;padding:6px 16px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* Intro / full screens */
+.screen{min-height:100%;padding:32px 24px;display:flex;align-items:center;justify-content:center}
+.sheet{background:var(--card);border-radius:22px;max-width:760px;width:100%;padding:36px 40px;box-shadow:0 10px 40px rgba(43,37,32,.08)}
+.sheet h1{font-size:40px;margin-bottom:6px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--water)}
+.sheet p{margin:12px 0}
+.radio-msg{display:flex;gap:16px;align-items:flex-start;background:var(--paper);border-radius:16px;padding:18px 20px;margin:20px 0}
+.avatar{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--water);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:22px}
+.who{font-size:13px;font-weight:600;color:var(--water)}
+label.field{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}
+input.text,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:500 17px var(--sans);background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.rule{background:var(--paper);border-radius:14px;padding:14px;font-size:15px}
+.rule b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:2px}
+
+/* Game layout */
+.game{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:20px;min-height:100%;max-width:1400px;margin:0 auto}
+.pegel{background:var(--card);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:20px;height:calc(100vh - 40px);max-height:760px}
+.pegel .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tube{position:relative;width:54px;flex:1;min-height:120px;background:var(--paper2);border-radius:27px;overflow:hidden}
+.tube .fill{position:absolute;left:0;right:0;bottom:0;height:var(--f);background:var(--water);transition:height 1s linear}
+.tube .mark{position:absolute;left:0;right:0;top:8%;height:3px;background:var(--rust)}
+.pegel .val{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1}
+.pegel .sub{font-size:13px;text-align:center;line-height:1.35;color:var(--muted)}
+.pegel .left{font-size:14px;font-weight:700;color:var(--water);text-align:center}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:32px}
+.topbar .room-kicker{font-size:14px;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--rust);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.scene{position:relative;border-radius:18px;overflow:hidden;background:#E9DDC7;width:100%}
+.scene svg{display:block;width:100%;height:auto}
+.hot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;min-width:48px;min-height:48px}
+.hot .dot{width:44px;height:44px;border-radius:50%;background:var(--water);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);animation:pulse 2.4s ease-in-out infinite}
+.hot.lock .dot{background:var(--rust)}
+.hot.done .dot{background:var(--ok);animation:none}
+.hot .tag{background:rgba(255,255,255,.94);border-radius:10px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hot .dot{animation:none}}
+.funk{display:flex;gap:16px;background:var(--card);border-radius:18px;padding:16px 20px;align-items:center}
+.funk .txt{flex:1;font-size:16px}
+.inv{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inv .slot{width:42px;height:48px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;font-weight:700;background:#fff}
+.inv .slot.got{border:2px solid var(--water);color:var(--water)}
+.inv .lbl{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+
+/* Modal */
+.backdrop{position:fixed;inset:0;background:rgba(43,37,32,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal{background:var(--card);border-radius:22px;width:100%;max-width:760px;max-height:calc(100vh - 40px);overflow:auto;-webkit-overflow-scrolling:touch;padding:28px 32px;position:relative}
+.modal h2{font-size:28px;margin:4px 0 10px;padding-right:56px}
+.close{position:absolute;right:18px;top:18px;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:24px;line-height:1}
+.progress{display:flex;gap:6px;margin:4px 0 14px}
+.progress span{height:6px;flex:1;border-radius:3px;background:var(--paper2)}
+.progress span.ok{background:var(--ok)}
+.progress span.rev{background:var(--rust)}
+.progress span.cur{background:var(--water)}
+.story{background:var(--paper);border-radius:14px;padding:14px 18px;font-size:16px;margin-bottom:16px}
+.q{font-weight:600;font-size:18px;margin:0 0 12px}
+.data{font-family:ui-monospace,'SF Mono',Menlo,monospace;background:var(--paper);border-radius:10px;padding:8px 12px;font-size:15px;display:inline-block;margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:500}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);text-decoration:line-through;color:#7a3a22}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{width:200px;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font:600 20px var(--sans)}
+.numrow .unit{font-weight:600;font-size:18px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);margin-bottom:8px;font-size:16px}
+.arow select{min-height:48px;border-radius:10px;border:2px solid var(--line);padding:6px 10px;font:500 16px var(--sans);background:#fff;color:var(--ink);width:100%}
+.arow.wrong{background:var(--bad-bg)}
+.arow.wrong select{border-color:var(--bad)}
+.arow.right{background:var(--ok-bg)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:16px}
+.fb.no{background:var(--bad-bg);color:#6E2E16}
+.fb.yes{background:var(--ok-bg);color:#234A2D}
+.fb.hint{background:#E4EEF3;color:#1F4A60}
+.fb.rev{background:var(--mid-bg);color:#5E4310}
+.reward{text-align:center;padding:10px 0}
+.reward .big{font-family:var(--serif);font-size:72px;font-weight:700;color:var(--water);line-height:1;margin:10px 0}
+.logcard{background:var(--paper);border-radius:14px;padding:16px 18px;margin:14px 0;text-align:left}
+.logcard h3{font-size:19px;margin-bottom:6px}
+.logcard p{margin:6px 0;font-size:15.5px}
+.logcard .clim{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.logcard .clim b{color:var(--water)}
+.formula{font-family:var(--sans);font-weight:700;white-space:nowrap}
+.codeinput{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.codeinput input{width:58px;height:68px;text-align:center;font:700 32px var(--serif);border:2px solid var(--line);border-radius:12px;text-transform:uppercase}
+.fig{background:var(--paper);border-radius:12px;padding:10px;margin:0 0 12px}
+.fig svg{display:block;width:100%;height:auto;max-height:260px}
+table.tbl{border-collapse:collapse;margin:0 0 12px;font-size:16px}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+table.tbl th{background:var(--paper)}
+
+/* Eval */
+.evalwrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.cat{background:var(--card);border-radius:16px;padding:16px 18px;border-left:0;display:flex;flex-direction:column;gap:6px}
+.cat .st{display:inline-block;align-self:flex-start;border-radius:12px;padding:3px 12px;font-size:13px;font-weight:700}
+.cat.good .st{background:var(--ok-bg);color:var(--ok)}
+.cat.mid .st{background:var(--mid-bg);color:var(--mid)}
+.cat.bad .st{background:var(--bad-bg);color:var(--bad)}
+.cat.none .st{background:var(--paper2);color:var(--muted)}
+.cat h3{font-size:19px}
+.bar{height:8px;border-radius:4px;background:var(--paper2);overflow:hidden}
+.bar i{display:block;height:8px}
+.cat.good .bar i{background:var(--ok)} .cat.mid .bar i{background:#C99A2E} .cat.bad .bar i{background:var(--bad)}
+.cat .tipp{font-size:15px;color:var(--ink)}
+.cat .tipp b{color:var(--rust)}
+.panel{background:var(--card);border-radius:18px;padding:22px 24px;margin:16px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+#print{display:none}
+
+@media (max-width:900px){
+  .game{grid-template-columns:minmax(0,1fr);padding:12px}
+  .pegel{position:static;height:auto;flex-direction:row;padding:12px 16px;flex-wrap:wrap;justify-content:space-between}
+  .tube{flex:none;width:120px;height:22px;min-height:0;border-radius:11px}
+  .tube .mark{top:0;bottom:0;left:auto;right:8%;width:3px;height:auto}
+  .tube .fill{top:0;bottom:0;right:auto;height:auto;width:var(--f)}
+  .pegel .val{font-size:24px}
+  .hot .tag{display:none}
+  .rules,.cats{grid-template-columns:minmax(0,1fr)}
+  .arow{grid-template-columns:minmax(0,1fr)}
+  .modal{padding:22px 18px}
+  .sheet{padding:26px 20px}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  #app,.backdrop{display:none !important}
+  #print{display:block;padding:0 6mm}
+  #print h1{font-size:20pt}
+  #print h2{font-size:14pt;margin:14pt 0 6pt}
+  #print .pc{border:1px solid #ccc;border-radius:6px;padding:6pt 9pt;margin:0 0 6pt;break-inside:avoid}
+  #print .pc b{font-size:11.5pt}
+  #print p{margin:3pt 0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="print"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   EINSTELLUNGEN
+   ========================================================= */
+var TOTAL_MIN = 50;               // Spielzeit in Minuten
+var PEGEL_START = 6.80, PEGEL_END = 9.40;
+var STORE_KEY = 'escape-klimawandel-v1';
+
+/* =========================================================
+   THEMENBEREICHE FÜR DIE AUSWERTUNG
+   ========================================================= */
+var CATS = [
+ {id:'temp', name:'Temperatur & Teilchenmodell',
+  practice:'Wiederhole Logbuch-Eintrag 1: Temperatur als Maß für die Teilchenbewegung, Umrechnen in Kelvin (T = ϑ + 273,15) und Temperaturdifferenzen in K. Übung: LB S. 62 Nr. 4.'},
+ {id:'waerme', name:'Wärme & thermische Energie',
+  practice:'Wiederhole Logbuch-Eintrag 2: Unterschied zwischen thermischer Energie (Zustand) und Wärme Q (Vorgang). Erkläre das Abkühlen einer Tasse Tee mit den Begriffen Wärme, thermische Energie und Temperatur.'},
+ {id:'rechnen', name:'Wärme berechnen (Q = c · m · ΔT und Q = q · m)',
+  practice:'Wiederhole Logbuch-Einträge 3, 4 und 8. Schreibe immer Gegeben, Gesucht, Lösung auf und rechne Gramm in Kilogramm um. Übung: LB S. 62 Nr. 6 und 8, LB S. 78 Nr. 2.'},
+ {id:'aggr', name:'Aggregatzustandsänderungen',
+  practice:'Wiederhole Logbuch-Einträge 4 und 8: die sechs Übergänge (Schmelzen, Erstarren, Verdampfen, Kondensieren, Sublimieren, Resublimieren) und die Erwärmungskurve von Wasser. Erkläre mit dem Teilchenmodell, warum die Temperatur beim Schmelzen und Sieden konstant bleibt.'},
+ {id:'uebertr', name:'Wärmeübertragung (Leitung, Strömung, Strahlung)',
+  practice:'Wiederhole Logbuch-Einträge 6 und 7. Lege dir eine Tabelle an: Wärmeleitung, Wärmeströmung, Wärmestrahlung – jeweils Erklärung, ein gewolltes und ein ungewolltes Beispiel. Übung: LB S. 63 Nr. 15 und 16.'},
+ {id:'strahl', name:'Strahlungshaushalt & Rückstrahlvermögen',
+  practice:'Wiederhole Logbuch-Einträge 5 und 10 und deine Notizen zum Vortrag „Strahlungshaushalt der Erde“. Zeichne die Strahlungsbilanz der Erde als Skizze: einfallende Sonnenstrahlung, reflektierter Anteil, absorbierter Anteil, Wärmestrahlung der Erde.'},
+ {id:'treib', name:'Treibhauseffekt & Kippelemente',
+  practice:'Wiederhole Logbuch-Einträge 9 und 10 und deine Notizen zum Vortrag „Treibhauseffekt“. Erkläre in 3 Sätzen den Unterschied zwischen natürlichem und anthropogenem Treibhauseffekt und beschreibe ein Kippelement.'}
+];
+
+/* =========================================================
+   STATIONEN
+   type: mc (Auswahl), num (Zahl), assign (Zuordnen)
+   ========================================================= */
+var STATIONS = [
+/* ---------- RAUM 1: Turmzimmer ---------- */
+{id:'s1', room:1, nr:1, x:62.5, y:27, label:'Thermometer', title:'Das Fensterthermometer',
+ story:'Am Fensterrahmen hängt ein altes Flüssigkeitsthermometer. Daneben klebt ein Zettel: „Wer die Temperatur versteht, bekommt die erste Ziffer.“',
+ reward:'9',
+ items:[
+  {id:'1a', cat:'temp', type:'mc', q:'Was gibt die Temperatur an, wenn man das Teilchenmodell betrachtet?',
+   options:['Wie viele Teilchen ein Körper enthält','Wie stark sich die Teilchen eines Körpers bewegen','Wie viel Energie von einem Körper auf einen anderen übertragen wird','Wie groß die einzelnen Teilchen sind'], answer:1,
+   hint:'Denk an den heißen und den kalten Tee: Was machen die Teilchen im heißen Tee anders?',
+   explain:'Die Temperatur ist ein Maß für die Teilchenbewegung: Je stärker sich die Teilchen bewegen, desto höher ist die Temperatur.'},
+  {id:'1b', cat:'temp', type:'num', q:'Das Thermometer zeigt 17 °C. Gib die absolute Temperatur T in Kelvin an.', unit:'K', answer:290.15, tol:0.2,
+   hint:'T (in K) = ϑ (in °C) + 273,15',
+   explain:'T = 17 + 273,15 = 290,15 K. Der absolute Nullpunkt liegt bei −273,15 °C = 0 K.'},
+  {id:'1c', cat:'temp', type:'num', q:'Am Morgen zeigte das Thermometer 12 °C, jetzt sind es 27 °C. Wie groß ist die Temperaturänderung ΔT?', unit:'K', answer:15, tol:0.01,
+   hint:'Temperaturdifferenzen gibt man in Kelvin an. Ein Unterschied von 1 °C ist genauso groß wie 1 K.',
+   explain:'ΔT = 27 °C − 12 °C = 15 K. Auch die Erderwärmung wird in Kelvin angegeben.'}
+ ],
+ log:{t:'1 · Temperatur', body:'<p>Die <b>Temperatur ϑ</b> (Einheit 1 °C) gibt an, wie warm oder kalt ein Körper ist. Sie ist ein <b>Maß für die Teilchenbewegung</b>: je stärker die Teilchen sich bewegen, desto höher die Temperatur.</p><p>Absolute Temperatur: <span class="formula">T = ϑ + 273,15</span> (Einheit 1 K). Der absolute Nullpunkt liegt bei −273,15 °C. Temperaturdifferenzen ΔT gibt man in Kelvin an.</p>',
+  clim:'Die Erwärmung der Erde wird in Kelvin angegeben. Im Pariser Klimaabkommen haben sich die Staaten vorgenommen, die Erwärmung auf deutlich unter 2 K, möglichst auf 1,5 K, gegenüber der vorindustriellen Zeit zu begrenzen.'}
+},
+{id:'s2', room:1, nr:2, x:56, y:60, label:'Teetasse', title:'Die vergessene Teetasse',
+ story:'Auf dem Schreibtisch steht eine Tasse Tee. Heute Morgen war er dampfend heiß – jetzt ist er so warm wie das Zimmer. Wohin ist die Energie verschwunden?',
+ reward:'4',
+ items:[
+  {id:'2a', cat:'waerme', type:'assign', q:'Ordne jede Aussage richtig zu.',
+   choices:['Wärme Q','Thermische Energie Eₜₕ'],
+   rows:[['kennzeichnet den Zustand eines Körpers',1],['kennzeichnet einen Vorgang, bei dem Energie übertragen wird',0],['ist im heißen Tee gespeichert',1],['fließt vom Tee in die Umgebung',0]],
+   hint:'Die thermische Energie steckt IN einem Körper. Wärme ist das, was ÜBERTRAGEN wird.',
+   explain:'Thermische Energie ist in einem Körper gespeichert (Zustand). Wärme ist die übertragene thermische Energie (Vorgang). Beide misst man in Joule.'},
+  {id:'2b', cat:'waerme', type:'mc', q:'Der Tee kühlt von 80 °C auf 22 °C ab. Welche Aussage ist richtig?',
+   options:['Die Energie des Tees ist verschwunden.','Kälte aus dem Zimmer fließt in den Tee.','Der Tee gibt Wärme an die kältere Umgebung ab, bis beide gleich warm sind.','Die Umgebung gibt Wärme an den Tee ab.'], answer:2,
+   hint:'Energie kann nicht verschwinden. In welche Richtung fließt Wärme von selbst?',
+   explain:'Wärme fließt von selbst nur vom wärmeren zum kälteren Körper. Die thermische Energie des Tees nimmt ab, die der Umgebung nimmt zu.'}
+ ],
+ log:{t:'2 · Thermische Energie und Wärme', body:'<p><b>Thermische Energie Eₜₕ</b>: Energie, die aufgrund der Temperatur in einem Körper gespeichert ist (Zustand). <b>Wärme Q</b>: thermische Energie, die von einem Körper auf einen anderen übertragen wird (Vorgang). Einheit jeweils 1 Joule (1 J).</p><p>Wärme fließt von selbst nur <b>vom wärmeren zum kälteren Körper</b>, bis beide gleich warm sind. Energie geht dabei nicht verloren.</p>',
+  clim:'Energie verschwindet nicht. Die Energie, die die Erde zusätzlich aufnimmt, steckt danach in Luft, Boden, Eis und vor allem im Wasser der Ozeane.'}
+},
+{id:'s3', room:1, nr:3, x:74, y:35, label:'Wasserkessel', title:'Der Wasserkessel auf dem Kachelofen',
+ story:'Dr. Weber funkt: „Mach dir einen Tee, du wirst ihn brauchen!“ Auf dem Kachelofen steht ein Wasserkessel. Daneben liegt eine Tabelle mit Stoffwerten.',
+ reward:'0',
+ items:[
+  {id:'3a', cat:'rechnen', type:'num', q:'Im Kessel sind 1,5 kg Wasser mit 20 °C. Wie viel Wärme braucht man, um das Wasser auf 100 °C zu erwärmen?', data:'c(Wasser) = 4,19 kJ / (kg · K)', unit:'kJ', answer:502.8, tol:1,
+   hint:'Q = c · m · ΔT. Berechne zuerst ΔT = 100 °C − 20 °C.',
+   explain:'Q = 4,19 kJ/(kg·K) · 1,5 kg · 80 K = 502,8 kJ.'},
+  {id:'3b', cat:'rechnen', type:'mc', q:'Gleich viel Wasser, Aluminium und Eisen (je 1 kg) bekommen gleich viel Wärme. Welcher Stoff wird am wärmsten?', data:'c(Wasser) = 4,19 · c(Aluminium) = 0,90 · c(Eisen) = 0,45 (in kJ/(kg·K))',
+   options:['Wasser','Aluminium','Eisen','Alle werden gleich warm.'], answer:2,
+   hint:'Die spezifische Wärmekapazität gibt an, wie viel Wärme 1 kg braucht, um 1 K wärmer zu werden. Wer braucht am wenigsten?',
+   explain:'Eisen hat die kleinste spezifische Wärmekapazität. Mit derselben Wärme steigt seine Temperatur am stärksten. Wasser erwärmt sich am wenigsten – es kann sehr viel Energie speichern.'}
+ ],
+ log:{t:'3 · Grundgleichung der Wärmelehre', body:'<p><span class="formula">Q = c · m · ΔT</span></p><p>c: spezifische Wärmekapazität (Stoffkonstante, Einheit kJ/(kg·K)) – gibt an, wie viel Wärme 1 kg eines Stoffes aufnehmen muss, um 1 K wärmer zu werden. m: Masse in kg. ΔT: Temperaturänderung in K.</p><p>Wasser hat eine besonders große spezifische Wärmekapazität: c = 4,19 kJ/(kg·K).</p>',
+  clim:'Weil Wasser so viel Energie speichern kann, haben die Ozeane den größten Teil der zusätzlichen Energie aus dem Treibhauseffekt aufgenommen. Sie erwärmen sich langsam – geben die Energie aber auch lange wieder ab.'}
+},
+{id:'s4', room:1, nr:4, x:38.5, y:57, label:'Barometer', title:'Barometer und Regenmesser',
+ story:'„Das Barometer fällt weiter“, funkt Dr. Weber. „Wärmere Luft kann mehr Wasserdampf aufnehmen – deshalb regnet es so heftig. Schau dir an, was mit dem Wasser in der Atmosphäre passiert.“',
+ reward:'1',
+ items:[
+  {id:'4a', cat:'aggr', type:'assign', q:'Welche Aggregatzustandsänderung findet jeweils statt?',
+   choices:['Schmelzen','Erstarren','Verdampfen','Kondensieren','Resublimieren'],
+   rows:[['Eine Pfütze trocknet in der Sonne.',2],['Aus Wasserdampf bilden sich Wolkentröpfchen.',3],['In einer Gewitterwolke gefriert Wasser zu Hagel.',1],['Ein Gletscher taut im Sommer.',0],['An kalten Morgen bildet sich Raureif direkt aus Wasserdampf.',4]],
+   hint:'Raureif entsteht ohne flüssige Zwischenstufe direkt aus dem Gas.',
+   explain:'Pfütze: Verdampfen (Verdunsten). Wolken: Kondensieren. Hagel: Erstarren. Gletscher: Schmelzen. Raureif: Resublimieren (gasförmig → fest).'},
+  {id:'4b', cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 3 kg Wasser bei 100 °C vollständig zu verdampfen?', data:'qᵥ(Wasser) = 2256 kJ/kg', unit:'kJ', answer:6768, tol:1,
+   hint:'Beim Verdampfen bleibt die Temperatur gleich. Q = qᵥ · m',
+   explain:'Q = 2256 kJ/kg · 3 kg = 6768 kJ. Beim Kondensieren wird genau diese Wärme wieder frei.'}
+ ],
+ log:{t:'4 · Verdampfen und Kondensieren', body:'<p>Übergänge: fest ⇄ flüssig (Schmelzen/Erstarren), flüssig ⇄ gasförmig (Verdampfen/Kondensieren), fest ⇄ gasförmig (Sublimieren/Resublimieren).</p><p>Die <b>spezifische Verdampfungswärme qᵥ</b> gibt an, wie viel Wärme man braucht, um 1 kg eines Stoffes bei der Siedetemperatur vollständig zu verdampfen: <span class="formula">Q = qᵥ · m</span>. Wasser: qᵥ = 2256 kJ/kg. Beim Kondensieren wird diese Wärme wieder frei.</p>',
+  clim:'Wärmere Luft kann mehr Wasserdampf aufnehmen. Kondensiert er in den Wolken, wird die Verdampfungswärme frei – das treibt Gewitter an. Starkregen und Hochwasser wie an der Elbe werden dadurch wahrscheinlicher.'}
+},
+{id:'s5', room:1, nr:5, x:15, y:50, label:'Bücherregal', title:'Der Klimaatlas im Bücherregal',
+ story:'Im Regal steht ein dicker Klimaatlas. Auf dem Umschlag: ein Satellitenbild der Erde, halb im Sonnenlicht. Ein Lesezeichen steckt beim Kapitel „Strahlungshaushalt der Erde“.',
+ reward:'7',
+ items:[
+  {id:'5a', cat:'strahl', type:'mc', q:'Wie gelangt die Energie der Sonne zur Erde?',
+   options:['Durch Wärmeleitung','Durch Wärmeströmung','Durch Strahlung','Durch alle drei Arten gleichzeitig'], answer:2,
+   hint:'Zwischen Sonne und Erde ist fast leerer Raum – ohne Teilchen.',
+   explain:'Im Weltraum gibt es keine Teilchen, die Wärme leiten oder strömen könnten. Die Energie kommt nur durch Strahlung zur Erde.'},
+  {id:'5b', cat:'strahl', type:'assign', q:'Wie groß ist das Rückstrahlvermögen dieser Oberflächen?',
+   choices:['hoch','mittel','niedrig'],
+   rows:[['frischer Schnee',0],['Wüstensand',1],['Nadelwald',2],['offenes Meer',2]],
+   hint:'Helle Flächen reflektieren viel Strahlung, dunkle absorbieren viel.',
+   explain:'Schnee reflektiert den größten Teil des Sonnenlichts. Sand reflektiert etwa ein Drittel. Wald und Meer sind dunkel und absorbieren den größten Teil.'},
+  {id:'5c', cat:'strahl', type:'mc', q:'Die Temperatur der Erde bleibt über lange Zeit gleich, wenn …',
+   options:['die Erde keine Energie abgibt.','die Erde genauso viel Energie abstrahlt, wie sie von der Sonne aufnimmt.','die Sonne weniger Energie schickt.','die Erde alles Sonnenlicht reflektiert.'], answer:1,
+   hint:'Denk an eine Badewanne: Wann bleibt der Wasserstand gleich?',
+   explain:'Strahlungsgleichgewicht: Aufgenommene und abgegebene Energie sind gleich groß. Gibt die Erde weniger ab, als sie aufnimmt, erwärmt sie sich.'}
+ ],
+ log:{t:'5 · Strahlungshaushalt der Erde', body:'<p>Die Energie der Sonne gelangt nur durch <b>Strahlung</b> zur Erde. Ein Teil wird zurück ins All reflektiert (<b>Rückstrahlvermögen</b>: Schnee und Eis hoch, Meer und Wald niedrig). Der Rest wird absorbiert und erhöht die thermische Energie von Boden, Wasser und Luft.</p><p>Die Erde gibt selbst <b>Wärmestrahlung</b> ins All ab. Ist die aufgenommene Energie gleich der abgegebenen, bleibt die Temperatur konstant (<b>Strahlungsgleichgewicht</b>).</p>',
+  clim:'Schmilzt Schnee und Eis, wird die Erdoberfläche dunkler. Sie reflektiert weniger und absorbiert mehr Energie – die Erwärmung verstärkt sich.'}
+},
+/* ---------- RAUM 2: Messlabor ---------- */
+{id:'s7', room:2, nr:6, x:15, y:58, label:'Heizkörper', title:'Heizkörper und Fenster',
+ story:'Im Messlabor ist es eiskalt an den Füßen, obwohl die Heizung läuft. Der Heizkörper steht an der Wand gegenüber vom Fenster.',
+ reward:'K',
+ items:[
+  {id:'7a', cat:'uebertr', type:'assign', q:'Welche Art der Wärmeübertragung liegt vor?',
+   choices:['Wärmeleitung','Wärmeströmung','Wärmestrahlung'],
+   rows:[['Warme Luft steigt über dem Heizkörper auf.',1],['Der Metallgriff des Wasserkessels wird heiß.',0],['Die Sonne wärmt dein Gesicht durch das Fenster.',2],['Der Golfstrom bringt warmes Wasser nach Europa.',1]],
+   hint:'Strömung: Teilchen bewegen sich mit (Flüssigkeiten, Gase). Leitung: Teilchen stoßen sich an. Strahlung: braucht keinen Stoff.',
+   explain:'Aufsteigende Luft und Meeresströmungen: Wärmeströmung. Metallgriff: Wärmeleitung. Sonne: Wärmestrahlung.'},
+  {id:'7b', cat:'uebertr', type:'mc', q:'Wo sollte der Heizkörper stehen, damit niemand kalte Füße bekommt?',
+   options:['Gegenüber vom Fenster','Unter dem Fenster','In der Zimmermitte','Das ist egal.'], answer:1,
+   hint:'Am kalten Fenster kühlt Luft ab. Was macht kalte Luft?',
+   explain:'Steht die Heizung unter dem Fenster, wird die am Fenster abgekühlte Luft sofort wieder erwärmt und steigt auf. Sonst sinkt die kalte Luft ab und strömt am Boden entlang.'}
+ ],
+ log:{t:'6 · Wärmeleitung, Wärmeströmung, Wärmestrahlung', body:'<p>Thermische Energie wird vom wärmeren zum kälteren Körper übertragen durch:</p><p><b>Wärmeleitung</b> – Teilchen stoßen sich an (z. B. Topfgriff wird heiß).<br><b>Wärmeströmung</b> – warme Flüssigkeit oder warmes Gas strömt mit (z. B. Heizung, Weihnachtspyramide). Warme Luft steigt auf, kalte sinkt ab.<br><b>Wärmestrahlung</b> – braucht keinen Stoff (z. B. Sonne, Lagerfeuer, Infrarotlampe).</p>',
+  clim:'Wind und Meeresströmungen verteilen die Energie über die Erde. Der Golfstrom macht das Klima in Europa milder. Forscher untersuchen, ob er sich durch den Klimawandel abschwächt.'}
+},
+{id:'s8', room:2, nr:7, x:32, y:70, label:'Dämmplatten', title:'Dämmplatten und Winterfoto',
+ story:'An der Wand lehnen Dämmplatten für die Renovierung. Darüber hängt ein Foto vom letzten Winter: lockerer Schnee, aus dem dunkle Steine herausschauen. Um die Steine herum ist der Schnee schon weggeschmolzen.',
+ reward:'L',
+ items:[
+  {id:'8a', cat:'uebertr', type:'mc', q:'Warum dämmen Styropor und eine lockere Schneedecke so gut?',
+   options:['Sie sind besonders kalt.','Sie enthalten viel eingeschlossene Luft – Luft leitet Wärme schlecht.','Sie reflektieren die Wärmeströmung.','Sie sind schwer.'], answer:1,
+   hint:'Welcher Stoff steckt in beiden in vielen kleinen Hohlräumen?',
+   explain:'Eingeschlossene Luft ist ein schlechter Wärmeleiter und kann nicht strömen. Deshalb geht durch die Dämmung wenig thermische Energie verloren.'},
+  {id:'8b', cat:'uebertr', type:'mc', q:'Warum schmilzt der Schnee um die dunklen Steine schneller?',
+   options:['Dunkle Steine absorbieren mehr Sonnenstrahlung, werden wärmer und geben die Wärme an den Schnee ab.','Dunkle Steine sind innen warm.','Dunkle Steine reflektieren mehr Strahlung auf den Schnee.','Steine leiten Kälte schlechter.'], answer:0,
+   hint:'Denk an ein schwarzes und ein weißes T-Shirt in der Sonne.',
+   explain:'Dunkle Oberflächen absorbieren den größten Teil der Strahlung und wandeln sie in thermische Energie um. Helle reflektieren mehr.'}
+ ],
+ log:{t:'7 · Dämmen und Absorbieren', body:'<p>Luft ist ein <b>schlechter Wärmeleiter</b>. Stoffe mit viel eingeschlossener Luft (Styropor, Wolle, lockerer Schnee) dämmen gut.</p><p><b>Dunkle Oberflächen absorbieren</b> den größten Teil der Strahlung und werden schnell warm. <b>Helle Oberflächen reflektieren</b> einen großen Teil.</p>',
+  clim:'Gut gedämmte Häuser brauchen weniger Heizenergie und verursachen weniger CO₂. Dunkle Dächer und Asphalt heizen Städte im Sommer stark auf – helle Flächen und Grün helfen dagegen.'}
+},
+{id:'s9', room:2, nr:8, x:51, y:42, label:'Messmonitor', title:'Der Messmonitor',
+ story:'Auf dem Monitor läuft noch die Messung deines Vorgängers: Er hat Eis mit −20 °C gleichmäßig erwärmt, bis das Wasser kochte und verdampfte.',
+ reward:'I',
+ items:[
+  {id:'9a', cat:'aggr', type:'mc', q:'In welchen Abschnitten bleibt die Temperatur konstant?', fig:'curve',
+   options:['A und C','B und D','C und E','In keinem Abschnitt'], answer:1,
+   hint:'Suche die waagerechten Stücke der Kurve.',
+   explain:'In B schmilzt das Eis (0 °C), in D siedet das Wasser (100 °C). Dort bleibt die Temperatur gleich.'},
+  {id:'9b', cat:'aggr', type:'mc', q:'Warum steigt die Temperatur in Abschnitt B nicht, obwohl weiter geheizt wird?', fig:'curve',
+   options:['Die Heizplatte ist kurz aus.','Die zugeführte Wärme wird gebraucht, um den Teilchenverbund zu lösen – die Teilchen werden nicht schneller.','Das Thermometer ist kaputt.','Das Eis gibt Wärme ab.'], answer:1,
+   hint:'Was passiert beim Schmelzen mit der Anordnung der Teilchen?',
+   explain:'Beim Schmelzen wird die Energie gebraucht, um die feste Anordnung der Teilchen aufzulösen. Ihre Bewegung – und damit die Temperatur – nimmt nicht zu.'},
+  {id:'9c', cat:'rechnen', type:'num', q:'Wie viel Wärme braucht man, um 2 kg Eis von 0 °C vollständig zu schmelzen?', data:'qₛ(Eis) = 334 kJ/kg', unit:'kJ', answer:668, tol:1,
+   hint:'Beim Schmelzen bleibt die Temperatur gleich: Q = qₛ · m',
+   explain:'Q = 334 kJ/kg · 2 kg = 668 kJ.'}
+ ],
+ log:{t:'8 · Schmelzen und die Erwärmungskurve', body:'<p>Beim <b>Schmelzen</b> und <b>Sieden</b> bleibt die Temperatur konstant: Die Wärme wird gebraucht, um den Teilchenverbund zu lösen.</p><p>Die <b>spezifische Schmelzwärme qₛ</b> gibt an, wie viel Wärme man braucht, um 1 kg eines Stoffes bei der Schmelztemperatur zu schmelzen: <span class="formula">Q = qₛ · m</span>. Eis: qₛ = 334 kJ/kg. Beim Erstarren wird diese Wärme wieder frei.</p><p>Werkzeugkasten: Temperatur ändert sich → <span class="formula">Q = c · m · ΔT</span>; Schmelzen/Erstarren → <span class="formula">Q = qₛ · m</span>; Verdampfen/Kondensieren → <span class="formula">Q = qᵥ · m</span>.</p>',
+  clim:'Gletscher und Eisschilde brauchen sehr viel Energie zum Schmelzen. Schmilzt Eis an Land (Grönland, Antarktis, Gletscher), steigt der Meeresspiegel.'}
+},
+{id:'s10', room:2, nr:9, x:68, y:55, label:'Glasglocke', title:'Das Treibhausmodell',
+ story:'Unter einer Glasglocke liegt eine kleine Erdkugel, darüber hängt eine Lampe. Auf einem Schild steht: „Modellversuch Treibhauseffekt“.',
+ reward:'M',
+ items:[
+  {id:'10a', cat:'treib', type:'mc', q:'Ohne den natürlichen Treibhauseffekt läge die mittlere Temperatur an der Erdoberfläche bei etwa …',
+   options:['−18 °C','0 °C','+15 °C','+33 °C'], answer:0,
+   hint:'Heute liegt die Mitteltemperatur bei etwa +15 °C. Der natürliche Treibhauseffekt macht die Erde um etwa 33 K wärmer.',
+   explain:'Ohne Treibhausgase wäre es im Mittel etwa −18 °C kalt. Der natürliche Treibhauseffekt macht Leben auf der Erde erst möglich.'},
+  {id:'10b', cat:'treib', type:'assign', q:'Richtig oder falsch?',
+   choices:['richtig','falsch'],
+   rows:[['Treibhausgase lassen das Sonnenlicht größtenteils durch.',0],['Treibhausgase nehmen Wärmestrahlung der Erde auf und strahlen einen Teil zurück zur Erde.',0],['Der Treibhauseffekt ist grundsätzlich schädlich.',1],['Beim Verbrennen von Kohle, Erdöl und Erdgas entsteht CO₂, das den Treibhauseffekt verstärkt.',0],['Das Ozonloch ist die Ursache des Treibhauseffekts.',1]],
+   hint:'Unterscheide den natürlichen Treibhauseffekt vom zusätzlichen, vom Menschen verursachten.',
+   explain:'Der natürliche Treibhauseffekt ist lebenswichtig. Der Mensch verstärkt ihn durch zusätzliche Treibhausgase (anthropogener Treibhauseffekt). Das Ozonloch ist ein anderes Problem.'}
+ ],
+ log:{t:'9 · Natürlicher und anthropogener Treibhauseffekt', body:'<p>Sonnenlicht gelangt fast ungehindert durch die Atmosphäre und erwärmt die Erdoberfläche. Die Erde strahlt <b>Wärmestrahlung</b> ab. <b>Treibhausgase</b> (Wasserdampf, CO₂, Methan …) nehmen einen Teil davon auf und strahlen ihn auch zur Erde zurück.</p><p><b>Natürlicher Treibhauseffekt</b>: Statt −18 °C beträgt die Mitteltemperatur etwa +15 °C. <b>Anthropogener Treibhauseffekt</b>: Der Mensch setzt zusätzliche Treibhausgase frei (Verbrennen von Kohle, Öl, Gas; Landwirtschaft; Abholzung). Weniger Energie gelangt ins All, die Erde erwärmt sich.</p>',
+  clim:'Das Strahlungsgleichgewicht ist gestört: Die Erde nimmt mehr Energie auf, als sie abgibt – bis sie so warm ist, dass wieder ein Gleichgewicht entsteht.'}
+},
+{id:'s11', room:2, nr:10, x:86.5, y:24, label:'Weltkarte', title:'Die Karte der Kippelemente',
+ story:'An der Wand hängt eine Weltkarte mit roten Punkten: Grönland, Arktis, Sibirien, Amazonas, Korallenriffe. Darüber steht in großer Schrift: „KIPPELEMENTE“.',
+ reward:'A',
+ items:[
+  {id:'11a', cat:'strahl', type:'mc', q:'Das Meereis in der Arktis schmilzt. Was passiert dann?',
+   options:['Das dunkle Meer reflektiert mehr Strahlung, es wird kühler.','Das dunkle Meer absorbiert mehr Strahlung, es wird wärmer – noch mehr Eis schmilzt.','Nichts, weil Meereis schwimmt.','Die Sonne scheint weniger stark.'], answer:1,
+   hint:'Eis hat ein hohes Rückstrahlvermögen, offenes Meer ein niedriges.',
+   explain:'Das ist die Eis-Albedo-Rückkopplung: Weniger Eis → weniger Reflexion → mehr Absorption → mehr Erwärmung → noch weniger Eis. Die Erwärmung verstärkt sich selbst.'},
+  {id:'11b', cat:'treib', type:'mc', q:'Was ist ein Kippelement?',
+   options:['Ein Messgerät, das umkippt, wenn es zu warm wird.','Ein Teil des Klimasystems, der sich nach dem Überschreiten einer Schwelle stark und oft unumkehrbar verändert.','Eine Wetterlage, die schnell wechselt.','Ein Treibhausgas.'], answer:1,
+   hint:'Denk an ein Glas, das du langsam über die Tischkante schiebst.',
+   explain:'Kippelemente verändern sich zunächst kaum. Ist eine Schwelle überschritten, kippen sie in einen neuen Zustand – und lassen sich kaum zurückholen.'}
+ ],
+ log:{t:'10 · Kippelemente', body:'<p><b>Kippelemente</b> sind Teile des Klimasystems, die sich nach dem Überschreiten einer Schwelle stark und oft unumkehrbar verändern. Beispiele: Grönländisches Eisschild, arktisches Meereis, Permafrostböden, Amazonas-Regenwald, Korallenriffe.</p><p><b>Eis-Albedo-Rückkopplung</b>: Eis schmilzt → dunklere Oberfläche → weniger Reflexion, mehr Absorption → stärkere Erwärmung → noch mehr Eis schmilzt.</p>',
+  clim:'Tauen Permafrostböden, werden dort gespeichertes CO₂ und Methan frei – das verstärkt den Treibhauseffekt zusätzlich. Je weniger sich die Erde erwärmt, desto geringer ist die Gefahr, dass Kippelemente kippen.'}
+},
+/* ---------- BONUS: Pegelhäuschen ---------- */
+{id:'b1', room:3, nr:'B1', x:24, y:70, label:'Kühlbox', title:'Bonus 1 · Die Kühlbox',
+ story:'In der Kühlbox liegen 200 g Eis mit −10 °C. Wenn du es in ein Glas legst, wird daraus Wasser mit 20 °C. Zerlege den Vorgang in drei Schritte.',
+ reward:'★', bonus:true,
+ items:[
+  {id:'B1', cat:'rechnen', type:'num', q:'Berechne die insgesamt aufgenommene Wärme Q.', data:'c(Eis) = 2,1 kJ/(kg·K) · qₛ = 334 kJ/kg · c(Wasser) = 4,19 kJ/(kg·K)', unit:'kJ', answer:87.76, tol:0.6,
+   hint:'Q₁: Eis von −10 °C auf 0 °C erwärmen. Q₂: Eis schmelzen. Q₃: Wasser von 0 °C auf 20 °C erwärmen. Q = Q₁ + Q₂ + Q₃. Rechne 200 g in kg um.',
+   explain:'Q₁ = 2,1 · 0,2 · 10 = 4,2 kJ; Q₂ = 334 · 0,2 = 66,8 kJ; Q₃ = 4,19 · 0,2 · 20 ≈ 16,8 kJ; Q ≈ 87,8 kJ. Das Schmelzen braucht etwa drei Viertel der Wärme.'}
+ ],
+ log:null
+},
+{id:'b2', room:3, nr:'B2', x:55, y:52, label:'Laptop', title:'Bonus 2 · Messdaten auf dem Laptop',
+ story:'Auf dem Laptop sind Messwerte gespeichert: 0,5 kg einer Flüssigkeit wurden erwärmt.',
+ reward:'★', bonus:true,
+ items:[
+  {id:'B2', cat:'rechnen', type:'num', fig:'table', q:'Bestimme aus dem Anstieg die spezifische Wärmekapazität c der Flüssigkeit.', unit:'kJ/(kg·K)', answer:4.2, tol:0.11,
+   hint:'Q und ΔT sind proportional. Der Anstieg a = Q / ΔT entspricht c · m. Teile den Anstieg durch die Masse.',
+   explain:'a = 16,8 kJ / 8 K = 2,1 kJ/K. c = a / m = 2,1 kJ/K : 0,5 kg = 4,2 kJ/(kg·K). Die Flüssigkeit ist also Wasser.'}
+ ],
+ log:null
+},
+{id:'b3', room:3, nr:'B3', x:82, y:38, label:'Elbe', title:'Bonus 3 · Energie im Meer',
+ story:'Dr. Weber: „Stell dir ein Stück Meer vor, 100 m mal 100 m groß. Die oberen 10 m Wasser haben eine Masse von 100 000 t. Sie erwärmen sich in einem Sommer um 0,5 K.“',
+ reward:'★', bonus:true,
+ items:[
+  {id:'B3', cat:'strahl', type:'num', q:'Wie viel Energie hat das Wasser aufgenommen? Gib das Ergebnis in Megajoule (MJ) an.', data:'c(Wasser) = 4,19 kJ/(kg·K) · 1 t = 1000 kg · 1 MJ = 1000 kJ', unit:'MJ', answer:209500, tol:200,
+   hint:'m = 100 000 t = 100 000 000 kg. Q = c · m · ΔT in kJ ausrechnen, dann durch 1000 teilen.',
+   explain:'Q = 4,19 kJ/(kg·K) · 100 000 000 kg · 0,5 K = 209 500 000 kJ = 209 500 MJ. So viel Energie speichert schon ein winziges Stück Meer!'}
+ ],
+ log:null
+}
+];
+
+var DOORS = {
+ 1:{x:91, y:55, label:'Tür', code:'94017', len:5, title:'Die verriegelte Tür',
+    text:'Das Zahlenschloss hat fünf Stellen. Setze die Ziffern deiner Fundstücke in der Reihenfolge ihrer Nummern ein.'},
+ 2:{x:87.5, y:62, label:'Ausgang', code:'KLIMA', len:5, title:'Die Tür zum Deich',
+    text:'Das Schloss braucht ein Wort aus fünf Buchstaben. Setze die Buchstaben deiner Fundstücke in der Reihenfolge ihrer Nummern ein.'}
+};
+
+var PLAN = [
+ ['Mit dem Fahrrad oder Bus statt mit dem Elterntaxi zur Schule fahren',0],
+ ['Solaranlage auf das Schuldach bauen',1],
+ ['Einen Preis für CO₂-Ausstoß festlegen und erhöhen',2],
+ ['Im Winter Stoßlüften statt das Fenster dauerhaft gekippt lassen',0],
+ ['Das Schulgebäude besser dämmen',1],
+ ['Den Ausstieg aus der Kohle beschließen',2],
+ ['Bäume auf dem Schulhof pflanzen und Flächen entsiegeln',1],
+ ['Bus und Bahn ausbauen und günstiger machen',2],
+ ['Weniger Fleisch essen und regionale Lebensmittel kaufen',0]
+];
+var PLAN_CHOICES = ['Einzelne','Schule','Politik'];
+
+/* =========================================================
+   ZUSTAND
+   ========================================================= */
+var S = load() || fresh();
+function fresh(){ return {v:1, name:'', started:false, start:0, room:1, items:{}, done:{}, door1:false, door2:false, plan:null, planNote:'', escaped:false, escTime:0, timeUpSeen:false, funk:null}; }
+function load(){ try{ var s=localStorage.getItem(STORE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+function it(id){ if(!S.items[id]) S.items[id]={st:'open',tries:0,hint:false}; return S.items[id]; }
+
+/* =========================================================
+   HILFSFUNKTIONEN
+   ========================================================= */
+function $(sel,root){ return (root||document).querySelector(sel); }
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function fmt(n,d){ return n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function parseNum(str){
+  var s=String(str).trim().replace(/\s/g,'').replace(/[^0-9,.\-]/g,'');
+  if(!s) return NaN;
+  if(s.indexOf(',')>=0 && s.indexOf('.')>=0){ s=s.replace(/\./g,'').replace(',','.'); }
+  else if(s.indexOf(',')>=0){ s=s.replace(',','.'); }
+  else if(/^\-?\d{1,3}(\.\d{3})+$/.test(s)){ s=s.replace(/\./g,''); }
+  return parseFloat(s);
+}
+function elapsedMs(){ if(!S.started) return 0; var end=S.escaped?S.escTime:Date.now(); return Math.max(0,end-S.start); }
+function frac(){ return Math.min(1, elapsedMs()/(TOTAL_MIN*60000)); }
+function pegel(){ return PEGEL_START + (PEGEL_END-PEGEL_START)*frac(); }
+function minutesLeft(){ return Math.max(0, Math.ceil((TOTAL_MIN*60000-elapsedMs())/60000)); }
+function stationsOf(room){ return STATIONS.filter(function(s){return s.room===room;}); }
+function stationDone(s){ return s.items.every(function(q){ var st=it(q.id).st; return st==='ok'||st==='rev'; }); }
+function itemPoints(q){ var r=it(q.id); if(r.st==='ok') return (r.tries===0&&!r.hint)?2:1; return 0; }
+
+/* =========================================================
+   FUNKSPRÜCHE
+   ========================================================= */
+var FUNK = {
+ start:'Hier Dr. Weber. Du sitzt im Turmzimmer fest, die Tür ist verriegelt. Mein Kollege hat die Ziffern für das Zahlenschloss in seinen Messgeräten versteckt. Tippe die Gegenstände im Raum an!',
+ r1half:'Gut gemacht! Weiter so – der Pegel steigt aber weiter.',
+ r1all:'Du hast alle fünf Ziffern! Jetzt schnell zur Tür.',
+ r2:'Du bist unten im Messlabor. Hier steht schon Wasser auf dem Boden! Die Tür zum Deich hat ein Buchstabenschloss. Sammle die Buchstaben.',
+ r2all:'Alle Buchstaben gefunden! Ab zum Ausgang – das Boot wartet am Deich.',
+ bonus:'Du hast noch Zeit? Im Pegelhäuschen an der Elbe fehlen noch drei Auswertungen. Jede Aufgabe ist schwieriger als im Haus.'
+};
+function funk(key){ S.funk=key; save(); }
+
+/* =========================================================
+   SZENEN (SVG)
+   ========================================================= */
+var SCENE1 = '<svg viewBox="0 0 1000 500" role="img" aria-label="Turmzimmer der Wetterwarte mit Rundfenster, Thermometer, Bücherregal, Schreibtisch mit Barometer und Teetasse, Kachelofen mit Wasserkessel und verriegelter Tür">'+
+'<rect width="1000" height="500" fill="#E9DDC7"/>'+
+'<path d="M0 0 L280 0 L0 150 Z" fill="#D8C8AC"/><path d="M1000 0 L720 0 L1000 150 Z" fill="#D8C8AC"/>'+
+'<rect y="400" width="1000" height="100" fill="#B99A72"/><line x1="0" y1="400" x2="1000" y2="400" stroke="#2B2520" stroke-width="3"/>'+
+'<line x1="0" y1="440" x2="1000" y2="440" stroke="#A88A63" stroke-width="2"/><line x1="0" y1="470" x2="1000" y2="470" stroke="#A88A63" stroke-width="2"/>'+
+/* Fenster */
+'<circle cx="500" cy="150" r="92" fill="#8FA3AE" stroke="#2B2520" stroke-width="8"/>'+
+'<path d="M412 196 Q460 178 500 192 Q545 208 590 188 L592 222 Q500 246 410 224 Z" fill="#2F6B8A"/>'+
+'<g stroke="#F4EDE0" stroke-width="3"><line x1="450" y1="80" x2="440" y2="104"/><line x1="490" y1="70" x2="480" y2="94"/><line x1="535" y1="76" x2="525" y2="100"/><line x1="570" y1="100" x2="560" y2="124"/><line x1="465" y1="130" x2="455" y2="154"/><line x1="545" y1="136" x2="535" y2="160"/></g>'+
+'<line x1="408" y1="150" x2="592" y2="150" stroke="#2B2520" stroke-width="5"/><line x1="500" y1="58" x2="500" y2="242" stroke="#2B2520" stroke-width="5"/>'+
+/* Thermometer */
+'<rect x="618" y="70" width="14" height="132" rx="7" fill="#fff" stroke="#2B2520" stroke-width="3"/><rect x="621" y="128" width="8" height="76" fill="#B5502B"/><circle cx="625" cy="210" r="12" fill="#B5502B" stroke="#2B2520" stroke-width="3"/>'+
+'<g stroke="#2B2520" stroke-width="2"><line x1="632" y1="90" x2="640" y2="90"/><line x1="632" y1="115" x2="640" y2="115"/><line x1="632" y1="140" x2="640" y2="140"/><line x1="632" y1="165" x2="640" y2="165"/></g>'+
+/* Regal */
+'<rect x="60" y="170" width="180" height="230" fill="#7A5638" stroke="#2B2520" stroke-width="4"/>'+
+'<g stroke="#2B2520" stroke-width="4"><line x1="60" y1="228" x2="240" y2="228"/><line x1="60" y1="286" x2="240" y2="286"/><line x1="60" y1="344" x2="240" y2="344"/></g>'+
+'<rect x="74" y="186" width="16" height="42" fill="#2F6B8A"/><rect x="94" y="192" width="14" height="36" fill="#B5502B"/><rect x="112" y="182" width="22" height="46" fill="#D9B36C"/><rect x="180" y="246" width="16" height="40" fill="#2F6B8A"/><rect x="200" y="250" width="14" height="36" fill="#6B8F5E"/><rect x="88" y="304" width="18" height="40" fill="#B5502B"/><rect x="110" y="300" width="26" height="44" fill="#3E5C76"/><rect x="160" y="358" width="60" height="42" fill="#D9B36C"/>'+
+/* Schreibtisch */
+'<rect x="320" y="320" width="310" height="16" fill="#7A5638" stroke="#2B2520" stroke-width="3"/><rect x="336" y="336" width="12" height="64" fill="#2B2520"/><rect x="602" y="336" width="12" height="64" fill="#2B2520"/>'+
+'<circle cx="385" cy="288" r="28" fill="#F4EDE0" stroke="#2B2520" stroke-width="4"/><line x1="385" y1="288" x2="370" y2="272" stroke="#B5502B" stroke-width="3"/><rect x="378" y="314" width="14" height="6" fill="#2B2520"/>'+
+'<rect x="440" y="290" width="70" height="30" rx="4" fill="#3E4A52" stroke="#2B2520" stroke-width="3"/><line x1="500" y1="290" x2="514" y2="248" stroke="#2B2520" stroke-width="3"/><circle cx="458" cy="305" r="6" fill="#D9B36C"/>'+
+'<path d="M545 296 L580 296 L576 320 L549 320 Z" fill="#fff" stroke="#2B2520" stroke-width="3"/><path d="M580 302 Q592 304 588 314 Q584 318 577 316" fill="none" stroke="#2B2520" stroke-width="3"/>'+
+/* Ofen */
+'<rect x="680" y="200" width="120" height="200" rx="8" fill="#C9D6CF" stroke="#2B2520" stroke-width="4"/>'+
+'<g stroke="#2B2520" stroke-width="2"><line x1="680" y1="250" x2="800" y2="250"/><line x1="680" y1="300" x2="800" y2="300"/><line x1="740" y1="200" x2="740" y2="300"/></g>'+
+'<rect x="705" y="320" width="70" height="44" fill="#2B2520"/><path d="M720 356 Q730 336 740 356 Q750 336 760 356" fill="none" stroke="#E8743B" stroke-width="4"/>'+
+'<path d="M712 198 L716 172 Q740 160 764 172 L768 198 Z" fill="#6B7C86" stroke="#2B2520" stroke-width="3"/><path d="M764 180 L784 170" stroke="#2B2520" stroke-width="4"/><path d="M724 170 Q740 154 756 170" fill="none" stroke="#2B2520" stroke-width="3"/>'+
+/* Tür */
+'<rect x="860" y="150" width="100" height="250" fill="#7A5638" stroke="#2B2520" stroke-width="4"/><rect x="874" y="166" width="72" height="90" fill="none" stroke="#2B2520" stroke-width="2"/><rect x="926" y="262" width="22" height="34" rx="3" fill="#2B2520"/><circle cx="937" cy="272" r="3" fill="#E8743B"/>'+
+'</svg>';
+
+var CURVE_SVG = '<svg viewBox="0 0 420 220" role="img" aria-label="Erwärmungskurve von Wasser: A steigend von minus 20 auf 0 Grad, B waagerecht bei 0 Grad, C steigend bis 100 Grad, D lange waagerecht bei 100 Grad, E steigend"><rect width="420" height="220" fill="#F4EDE0"/>'+
+'<line x1="40" y1="10" x2="40" y2="190" stroke="#2B2520" stroke-width="2"/><line x1="40" y1="190" x2="410" y2="190" stroke="#2B2520" stroke-width="2"/>'+
+'<text x="8" y="16" font-size="12" font-family="Inter,sans-serif" fill="#2B2520">ϑ in °C</text><text x="350" y="210" font-size="12" font-family="Inter,sans-serif" fill="#2B2520">t in min</text>'+
+'<text x="14" y="164" font-size="11" font-family="Inter,sans-serif" fill="#6B5F55">0</text><text x="8" y="54" font-size="11" font-family="Inter,sans-serif" fill="#6B5F55">100</text>'+
+'<line x1="36" y1="160" x2="410" y2="160" stroke="#D8CBB5" stroke-dasharray="4 4"/><line x1="36" y1="50" x2="410" y2="50" stroke="#D8CBB5" stroke-dasharray="4 4"/>'+
+'<polyline points="45,182 75,160 120,160 190,50 340,50 380,28" fill="none" stroke="#B5502B" stroke-width="4" stroke-linejoin="round"/>'+
+'<g font-size="15" font-weight="700" font-family="Inter,sans-serif" fill="#2F6B8A"><text x="52" y="160">A</text><text x="92" y="150">B</text><text x="160" y="110">C</text><text x="258" y="42">D</text><text x="364" y="58">E</text></g></svg>';
+
+var TABLE_HTML = '<table class="tbl"><tr><th>ΔT in K</th><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><th>Q in kJ</th><td>4,2</td><td>8,4</td><td>12,6</td><td>16,8</td></tr></table><p style="margin:0 0 12px;font-size:15px">Masse der Flüssigkeit: m = 0,5 kg</p>';
+
+function scene2(){
+  var wy = 470 - Math.round(frac()*110); /* Wasserstand im Labor */
+  return '<svg viewBox="0 0 1000 500" role="img" aria-label="Messlabor im Erdgeschoss mit Fenster und Heizkörper, Dämmplatten, Messmonitor, Glasglocke mit Erdmodell, Weltkarte der Kippelemente und Ausgangstür. Auf dem Boden steht Wasser.">'+
+  '<rect width="1000" height="500" fill="#DCD3C3"/><rect y="400" width="1000" height="100" fill="#A9A08F"/><line x1="0" y1="400" x2="1000" y2="400" stroke="#2B2520" stroke-width="3"/>'+
+  /* Fenster + Heizkörper */
+  '<rect x="60" y="70" width="180" height="160" fill="#8FA3AE" stroke="#2B2520" stroke-width="6"/><line x1="150" y1="70" x2="150" y2="230" stroke="#2B2520" stroke-width="4"/>'+
+  '<g stroke="#F4EDE0" stroke-width="3"><line x1="90" y1="90" x2="82" y2="110"/><line x1="125" y1="120" x2="117" y2="140"/><line x1="180" y1="95" x2="172" y2="115"/><line x1="210" y1="150" x2="202" y2="170"/><line x1="100" y1="170" x2="92" y2="190"/></g>'+
+  '<rect x="80" y="270" width="140" height="70" rx="6" fill="#E9EEF1" stroke="#2B2520" stroke-width="3"/><g stroke="#2B2520" stroke-width="3"><line x1="104" y1="276" x2="104" y2="334"/><line x1="128" y1="276" x2="128" y2="334"/><line x1="152" y1="276" x2="152" y2="334"/><line x1="176" y1="276" x2="176" y2="334"/><line x1="200" y1="276" x2="200" y2="334"/></g>'+
+  /* Dämmplatten + Foto */
+  '<rect x="270" y="120" width="90" height="70" fill="#fff" stroke="#2B2520" stroke-width="3"/><rect x="276" y="126" width="78" height="58" fill="#EEF2F4"/><circle cx="300" cy="170" r="8" fill="#3E4A52"/><circle cx="330" cy="166" r="6" fill="#3E4A52"/><circle cx="300" cy="170" r="14" fill="none" stroke="#B99A72" stroke-width="2"/>'+
+  '<g stroke="#2B2520" stroke-width="3"><rect x="272" y="290" width="26" height="110" fill="#F2E6B8" transform="rotate(-6 285 345)"/><rect x="300" y="290" width="26" height="110" fill="#F7F1DA" transform="rotate(-4 313 345)"/><rect x="328" y="290" width="26" height="110" fill="#F2E6B8" transform="rotate(-2 341 345)"/></g>'+
+  /* Labortisch, Monitor */
+  '<rect x="390" y="320" width="380" height="16" fill="#5E6B73" stroke="#2B2520" stroke-width="3"/><rect x="404" y="336" width="12" height="64" fill="#2B2520"/><rect x="744" y="336" width="12" height="64" fill="#2B2520"/>'+
+  '<rect x="420" y="130" width="190" height="140" rx="8" fill="#1E2328" stroke="#2B2520" stroke-width="4"/><rect x="505" y="270" width="20" height="30" fill="#2B2520"/><rect x="470" y="300" width="90" height="10" fill="#2B2520"/>'+
+  '<polyline points="436,250 452,232 476,232 508,170 556,170 590,150" fill="none" stroke="#E8743B" stroke-width="4"/>'+
+  /* Glasglocke */
+  '<rect x="630" y="306" width="110" height="14" fill="#7A5638" stroke="#2B2520" stroke-width="3"/><circle cx="685" cy="285" r="18" fill="#2F6B8A"/><path d="M675 280 Q683 270 692 282 Q686 292 676 288 Z" fill="#6B8F5E"/>'+
+  '<path d="M640 306 L640 270 Q640 226 685 226 Q730 226 730 270 L730 306" fill="rgba(255,255,255,.35)" stroke="#2B2520" stroke-width="3"/>'+
+  '<line x1="685" y1="150" x2="685" y2="185" stroke="#2B2520" stroke-width="3"/><path d="M665 200 L705 200 L695 185 L675 185 Z" fill="#D9B36C" stroke="#2B2520" stroke-width="3"/>'+
+  /* Karte */
+  '<rect x="760" y="50" width="210" height="140" fill="#F4EDE0" stroke="#2B2520" stroke-width="4"/>'+
+  '<path d="M790 80 Q810 70 830 84 Q824 110 806 114 Q790 104 790 80 Z" fill="#C9D6CF"/><path d="M850 74 Q900 66 940 84 Q930 104 890 104 Q860 98 850 74 Z" fill="#C9D6CF"/><path d="M820 124 Q840 120 846 146 Q832 176 822 160 Z" fill="#C9D6CF"/><path d="M900 120 Q930 118 940 140 Q920 168 900 150 Z" fill="#C9D6CF"/>'+
+  '<g fill="#B5502B"><circle cx="812" cy="84" r="6"/><circle cx="870" cy="76" r="6"/><circle cx="912" cy="86" r="6"/><circle cx="834" cy="140" r="6"/><circle cx="928" cy="146" r="6"/></g>'+
+  /* Tür */
+  '<rect x="820" y="222" width="104" height="178" fill="#7A5638" stroke="#2B2520" stroke-width="4"/><rect x="896" y="300" width="22" height="34" rx="3" fill="#2B2520"/><circle cx="907" cy="310" r="3" fill="#E8743B"/>'+
+  /* Wasser */
+  '<rect x="0" y="'+wy+'" width="1000" height="'+(500-wy)+'" fill="#2F6B8A" opacity=".55"/>'+
+  '<path d="M0 '+wy+' Q50 '+(wy-6)+' 100 '+wy+' T200 '+wy+' T300 '+wy+' T400 '+wy+' T500 '+wy+' T600 '+wy+' T700 '+wy+' T800 '+wy+' T900 '+wy+' T1000 '+wy+'" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>'+
+  '</svg>';
+}
+
+var SCENE3 = '<svg viewBox="0 0 1000 500" role="img" aria-label="Pegelhäuschen an der Elbe mit Kühlbox, Laptop und Fenster mit Pegellatte im Fluss">'+
+'<rect width="1000" height="500" fill="#E2E6DF"/><rect y="400" width="1000" height="100" fill="#9C8C74"/><line x1="0" y1="400" x2="1000" y2="400" stroke="#2B2520" stroke-width="3"/>'+
+'<rect x="700" y="60" width="260" height="220" fill="#8FA3AE" stroke="#2B2520" stroke-width="6"/><rect x="706" y="190" width="248" height="84" fill="#2F6B8A"/>'+
+'<rect x="810" y="80" width="22" height="190" fill="#F4EDE0" stroke="#2B2520" stroke-width="2"/><g stroke="#2B2520" stroke-width="2"><line x1="810" y1="110" x2="832" y2="110"/><line x1="810" y1="140" x2="832" y2="140"/><line x1="810" y1="170" x2="832" y2="170"/><line x1="810" y1="200" x2="832" y2="200"/><line x1="810" y1="230" x2="832" y2="230"/></g>'+
+'<text x="840" y="114" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#B5502B">9,40 m</text>'+
+'<rect x="380" y="320" width="360" height="16" fill="#7A5638" stroke="#2B2520" stroke-width="3"/><rect x="396" y="336" width="12" height="64" fill="#2B2520"/><rect x="712" y="336" width="12" height="64" fill="#2B2520"/>'+
+'<rect x="480" y="230" width="140" height="90" rx="6" fill="#3E4A52" stroke="#2B2520" stroke-width="3"/><rect x="490" y="240" width="120" height="66" fill="#E8EEF1"/><polyline points="498,298 528,282 558,266 588,250 604,242" fill="none" stroke="#B5502B" stroke-width="3"/>'+
+'<rect x="160" y="300" width="160" height="100" rx="10" fill="#D9E8EE" stroke="#2B2520" stroke-width="4"/><rect x="150" y="286" width="180" height="24" rx="6" fill="#2F6B8A" stroke="#2B2520" stroke-width="4"/><rect x="220" y="272" width="40" height="14" rx="4" fill="#2B2520"/>'+
+'</svg>';
+
+/* =========================================================
+   RENDERING
+   ========================================================= */
+var app = document.getElementById('app');
+var modalRoot = document.getElementById('modal-root');
+var tick = null;
+
+function render(){
+  if(!S.started){ renderIntro(); return; }
+  if(S.view==='eval'){ renderEval(); return; }
+  if(S.view==='escape'){ renderEscape(); return; }
+  renderGame();
+}
+
+function renderIntro(){
+  app.innerHTML =
+  '<div class="screen"><div class="sheet">'+
+   '<span class="kicker">Escape Room Klimawandel · Physik Klasse 8</span>'+
+   '<h1>Die alte Wetterwarte</h1>'+
+   '<p>Seit Tagen regnet es in Dresden ohne Pause. Du besuchst die alte Wetterwarte am Elbufer – da fällt hinter dir die Tür ins Schloss. Unten steigt die Elbe.</p>'+
+   '<div class="radio-msg"><div class="avatar" aria-hidden="true">W</div><div><div class="who">Dr. Weber, Meteorologin · per Funk</div>'+
+   '„Hörst du mich? Wenn der Pegel <b>9,40 m</b> erreicht, steht die Wetterwarte unter Wasser – so hoch wie beim Hochwasser 2002. Du hast etwa <b>'+TOTAL_MIN+' Minuten</b>. Löse die Rätsel, dann kommst du raus. Alles, was du dabei lernst, landet in deinem Logbuch.“</div></div>'+
+   '<div class="rules">'+
+    '<div class="rule"><b>Umsehen</b>Tippe die blauen Punkte im Raum an.</div>'+
+    '<div class="rule"><b>Tipps</b>Zu jeder Frage gibt es einen Tipp. Wer ohne Tipp löst, zeigt, was er schon sicher kann.</div>'+
+    '<div class="rule"><b>Auswertung</b>Am Ende siehst du, wo du sicher bist und was du vor der Leistungskontrolle noch üben solltest.</div>'+
+   '</div>'+
+   '<label class="field" for="nm">Dein Name (erscheint auf deinem Logbuch)</label>'+
+   '<input class="text" id="nm" autocomplete="off" value="'+esc(S.name)+'">'+
+   '<div class="actions" style="margin-top:22px"><button class="btn rust" id="go">Los geht’s – Zeit läuft</button></div>'+
+  '</div></div>';
+  $('#go').onclick=function(){
+    S.name=$('#nm').value.trim(); S.started=true; S.start=Date.now(); S.view='game'; funk('start'); save(); render(); startTick();
+  };
+}
+
+function pegelHTML(){
+  var f=frac(), left=minutesLeft();
+  var txt = S.escaped ? 'Du bist entkommen!' : (left>0 ? 'noch ca. '+left+' Min.' : 'Zeit abgelaufen');
+  return '<aside class="pegel" aria-label="Pegel der Elbe">'+
+    '<span class="lbl">Pegel Elbe</span>'+
+    '<div class="tube" aria-hidden="true" style="--f:'+(18+f*74)+'%"><div class="fill"></div><div class="mark"></div></div>'+
+    '<span class="val">'+fmt(pegel(),2)+' m</span>'+
+    '<span class="sub">Bei <b style="color:var(--rust)">9,40 m</b> flutet das Wasser die Warte.</span>'+
+    '<span class="left" id="left">'+txt+'</span></aside>';
+}
+
+function invHTML(){
+  var room = S.room===3?2:S.room;
+  var st = stationsOf(room);
+  var h='<div class="inv"><span class="lbl">Fundstücke</span>';
+  st.forEach(function(s){ var d=stationDone(s); h+='<span class="slot'+(d?' got':'')+'" title="Fundstück '+s.nr+'">'+(d?s.reward:'')+'</span>'; });
+  return h+'</div>';
+}
+
+function renderGame(){
+  var room=S.room, title, kicker, svg;
+  if(room===1){ title='Das Turmzimmer'; kicker='Raum 1 von 2'; svg=SCENE1; }
+  else if(room===2){ title='Das Messlabor'; kicker='Raum 2 von 2 · Erdgeschoss'; svg=scene2(); }
+  else { title='Das Pegelhäuschen'; kicker='Bonusraum'; svg=SCENE3; }
+  var logCount = STATIONS.filter(function(s){return s.log && stationDone(s);}).length;
+  var h = '<div class="game">'+pegelHTML()+'<div class="main">'+
+   '<div class="topbar"><div><div class="room-kicker">'+kicker+'</div><h1>'+title+'</h1></div>'+
+   '<div class="tools"><button class="btn small" id="b-log">Logbuch <span class="badge">'+logCount+'</span></button>'+
+   (S.escaped?'<button class="btn small" id="b-eval">Auswertung</button>':'')+
+   '<button class="btn small" id="b-menu" aria-label="Menü">Menü</button></div></div>'+
+   '<div class="scene">'+svg;
+  stationsOf(room).forEach(function(s){
+    var d=stationDone(s);
+    h+='<button class="hot'+(d?' done':'')+'" style="left:'+s.x+'%;top:'+s.y+'%" data-st="'+s.id+'" aria-label="'+esc(s.label)+(d?' (gelöst)':'')+'"><span class="dot">'+(d?'✓':s.nr)+'</span><span class="tag">'+esc(s.label)+'</span></button>';
+  });
+  if(DOORS[room]){
+    var D=DOORS[room], open=room===1?S.door1:S.door2;
+    h+='<button class="hot lock'+(open?' done':'')+'" style="left:'+D.x+'%;top:'+D.y+'%" id="door" aria-label="'+D.label+'"><span class="dot">'+lockIcon()+'</span><span class="tag">'+D.label+'</span></button>';
+  }
+  h+='</div>';
+  h+='<div class="funk"><div class="avatar" aria-hidden="true">W</div><div class="txt"><div class="who">Dr. Weber · per Funk</div>'+(FUNK[S.funk]||FUNK.start)+'</div>'+
+    (room===3?'<button class="btn small" id="b-back">Zurück zum Ergebnis</button>':invHTML())+'</div>';
+  h+='</div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-st]').forEach(function(b){ b.onclick=function(){ openStation(b.getAttribute('data-st')); }; });
+  if($('#door')) $('#door').onclick=openDoor;
+  $('#b-log').onclick=openLog;
+  $('#b-menu').onclick=openMenu;
+  if($('#b-eval')) $('#b-eval').onclick=function(){ S.view='eval'; save(); render(); };
+  if($('#b-back')) $('#b-back').onclick=function(){ S.view='escape'; save(); render(); };
+}
+function lockIcon(){ return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'; }
+
+/* ---------- Modal ---------- */
+function openModal(html, onClose){
+  modalRoot.innerHTML='<div class="backdrop" role="dialog" aria-modal="true"><div class="modal">'+
+    '<button class="close" aria-label="Schließen">×</button>'+html+'</div></div>';
+  var close=function(){ modalRoot.innerHTML=''; if(onClose) onClose(); else render(); };
+  $('.close',modalRoot).onclick=close;
+  $('.backdrop',modalRoot).addEventListener('click',function(e){ if(e.target.classList.contains('backdrop')) close(); });
+  return close;
+}
+function closeModal(){ modalRoot.innerHTML=''; render(); }
+
+/* ---------- Station ---------- */
+function openStation(id){
+  var s=STATIONS.filter(function(x){return x.id===id;})[0];
+  var idx=-1;
+  for(var i=0;i<s.items.length;i++){ var st=it(s.items[i].id).st; if(st==='open'){ idx=i; break; } }
+  var prog='<div class="progress" aria-hidden="true">'+s.items.map(function(q,i){ var st=it(q.id).st; return '<span class="'+(st==='ok'?'ok':st==='rev'?'rev':i===idx?'cur':'')+'"></span>'; }).join('')+'</div>';
+  var head='<span class="kicker">'+(s.bonus?'Bonusraum':'Fundstück '+s.nr)+'</span><h2>'+esc(s.title)+'</h2>'+prog;
+  if(idx===-1){ showReward(s, head); return; }
+  var q=s.items[idx];
+  var h=head+(idx===0?'<div class="story">'+esc(s.story)+'</div>':'')+
+    '<div class="kicker" style="color:var(--muted)">Frage '+(idx+1)+' von '+s.items.length+'</div>'+
+    itemHTML(q);
+  openModal(h);
+  wireItem(s,q);
+}
+
+function itemHTML(q){
+  var r=it(q.id), h='<p class="q">'+esc(q.q)+'</p>';
+  if(q.fig==='curve') h+='<div class="fig">'+CURVE_SVG+'</div>';
+  if(q.fig==='table') h+=TABLE_HTML;
+  if(q.data) h+='<div class="data">'+esc(q.data)+'</div>';
+  if(q.type==='mc'){
+    h+='<div class="opts">'+q.options.map(function(o,i){ var w=(r.wrong||[]).indexOf(i)>=0; return '<button class="opt'+(w?' wrong':'')+'" data-i="'+i+'"'+(w?' disabled':'')+'>'+esc(o)+'</button>'; }).join('')+'</div>';
+  } else if(q.type==='num'){
+    h+='<div class="numrow"><label for="ans" class="hidden">Antwort</label><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort in '+esc(q.unit)+'"><span class="unit">'+esc(q.unit)+'</span></div>';
+  } else if(q.type==='assign'){
+    h+=q.rows.map(function(row,i){
+      return '<div class="arow" id="row'+i+'"><span>'+esc(row[0])+'</span><select aria-label="Zuordnung für: '+esc(row[0])+'" data-r="'+i+'"><option value="">bitte wählen …</option>'+
+        q.choices.map(function(c,j){ return '<option value="'+j+'">'+esc(c)+'</option>'; }).join('')+'</select></div>';
+    }).join('');
+  }
+  h+='<div id="fb">'+(r.hint?'<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>':'')+'</div>';
+  h+='<div class="actions">'+
+    (q.type!=='mc'?'<button class="btn primary" id="chk">Prüfen</button>':'')+
+    '<button class="btn" id="hint"'+(r.hint?' disabled':'')+'>Tipp von Dr. Weber</button>'+
+    '<button class="btn'+(r.tries>=2?'':' hidden')+'" id="rev">Lösung anzeigen</button>'+
+  '</div>';
+  return h;
+}
+
+function wireItem(s,q){
+  var r=it(q.id);
+  $('#hint',modalRoot).onclick=function(){ r.hint=true; save(); $('#fb',modalRoot).innerHTML='<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>'; this.disabled=true; };
+  $('#rev',modalRoot).onclick=function(){ r.st='rev'; save(); showSolved(s,q,false); };
+  var fail=function(msg){
+    r.tries++; save();
+    $('#fb',modalRoot).innerHTML='<div class="fb no">'+msg+'</div>'+(r.hint?'<div class="fb hint"><b>Tipp:</b> '+esc(q.hint)+'</div>':'');
+    if(r.tries>=2) $('#rev',modalRoot).classList.remove('hidden');
+  };
+  if(q.type==='mc'){
+    modalRoot.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){
+      var i=+b.getAttribute('data-i');
+      if(i===q.answer){ r.st='ok'; save(); showSolved(s,q,true); }
+      else { b.classList.add('wrong'); b.disabled=true; r.wrong=(r.wrong||[]).concat([i]); fail('Leider nicht. Versuch es noch einmal'+(r.hint?'.':' – oder hol dir einen Tipp.')); }
+    }; });
+  } else if(q.type==='num'){
+    var inp=$('#ans',modalRoot); inp.focus();
+    var go=function(){
+      var v=parseNum(inp.value);
+      if(isNaN(v)){ $('#fb',modalRoot).innerHTML='<div class="fb no">Bitte gib eine Zahl ein.</div>'; return; }
+      if(Math.abs(v-q.answer)<=q.tol){ r.st='ok'; save(); showSolved(s,q,true); }
+      else fail('Das stimmt noch nicht. Prüfe deinen Rechenweg und die Einheiten.');
+    };
+    $('#chk',modalRoot).onclick=go;
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+  } else if(q.type==='assign'){
+    $('#chk',modalRoot).onclick=function(){
+      var sels=modalRoot.querySelectorAll('select'), wrong=0, empty=0;
+      sels.forEach(function(sel){ var i=+sel.getAttribute('data-r'), row=$('#row'+i,modalRoot);
+        row.classList.remove('wrong','right');
+        if(sel.value===''){ empty++; return; }
+        if(+sel.value===q.rows[i][1]) row.classList.add('right'); else { row.classList.add('wrong'); wrong++; } });
+      if(empty){ $('#fb',modalRoot).innerHTML='<div class="fb no">Ordne bitte erst alle Aussagen zu.</div>'; return; }
+      if(wrong===0){ r.st='ok'; save(); showSolved(s,q,true); }
+      else fail(wrong===1?'Eine Zuordnung stimmt noch nicht (rot markiert).':wrong+' Zuordnungen stimmen noch nicht (rot markiert).');
+    };
+  }
+}
+
+function showSolved(s,q,ok){
+  var last = s.items.indexOf(q)===s.items.length-1;
+  var msg = ok ? '<div class="fb yes"><b>Richtig!</b> '+esc(q.explain)+'</div>'
+               : '<div class="fb rev"><b>Lösung:</b> '+esc(solutionText(q))+'<br>'+esc(q.explain)+'</div>';
+  $('#fb',modalRoot).innerHTML=msg;
+  modalRoot.querySelectorAll('.opt,select,#ans').forEach(function(e){ e.disabled=true; });
+  if(q.type==='mc'){ var b=modalRoot.querySelector('.opt[data-i="'+q.answer+'"]'); if(b) b.classList.add('right'); }
+  if(q.type==='assign' && !ok){ modalRoot.querySelectorAll('select').forEach(function(sel){ var i=+sel.getAttribute('data-r'); sel.value=q.rows[i][1]; var row=$('#row'+i,modalRoot); row.classList.remove('wrong'); row.classList.add('right'); }); }
+  $('.actions',modalRoot).innerHTML='<button class="btn primary" id="next">'+(last?'Fundstück ansehen':'Nächste Frage')+'</button>';
+  $('#next',modalRoot).onclick=function(){ openStation(s.id); };
+  $('#next',modalRoot).focus();
+  checkProgress();
+}
+function solutionText(q){
+  if(q.type==='mc') return q.options[q.answer];
+  if(q.type==='num'){ var d=(q.answer%1===0)?0:(Math.abs(q.answer*10-Math.round(q.answer*10))<1e-9?1:2); return fmt(q.answer,d)+' '+q.unit; }
+  return q.rows.map(function(r){ return r[0]+' → '+q.choices[r[1]]; }).join(' · ');
+}
+
+function showReward(s, head){
+  var h=head+'<div class="reward">'+
+    (s.bonus?'<p>Bonusaufgabe erledigt!</p>':'<p>Im '+esc(s.label)+' findest du einen Zettel:</p><div class="big">'+s.reward+'</div>')+
+    (s.log?'<div class="logcard"><span class="kicker">Neuer Logbuch-Eintrag</span>'+logCardHTML(s)+'</div>':'')+
+    '<div class="actions" style="justify-content:center"><button class="btn primary" id="back">Zurück in den Raum</button></div></div>';
+  openModal(h);
+  $('#back',modalRoot).onclick=closeModal;
+}
+function logCardHTML(s){ return '<h3>'+s.log.t+'</h3>'+s.log.body+'<p class="clim"><b>Und das Klima?</b> '+s.log.clim+'</p>'; }
+
+function checkProgress(){
+  var r1=stationsOf(1).filter(stationDone).length, r2=stationsOf(2).filter(stationDone).length;
+  if(S.room===1){ if(r1===5) funk('r1all'); else if(r1>=2) funk('r1half'); }
+  if(S.room===2 && r2===5) funk('r2all');
+  if(S.room===3 && stationsOf(3).every(stationDone)) funk('bonus');
+  save();
+}
+
+/* ---------- Türen ---------- */
+function openDoor(){
+  var room=S.room, D=DOORS[room], st=stationsOf(room), got=st.filter(stationDone).length;
+  if(room===2 && S.door2 && !S.escaped){ openPlan(); return; }
+  if(got<st.length){
+    openModal('<span class="kicker">Verriegelt</span><h2>'+D.title+'</h2><p>Die Tür ist fest verschlossen. Du hast erst <b>'+got+' von '+st.length+'</b> Fundstücken. Sieh dich weiter im Raum um!</p><div class="actions"><button class="btn primary" id="ok">Weitersuchen</button></div>');
+    $('#ok',modalRoot).onclick=closeModal; return;
+  }
+  var boxes=''; for(var i=0;i<D.len;i++) boxes+='<input maxlength="1" '+(room===1?'inputmode="numeric"':'autocapitalize="characters"')+' aria-label="Stelle '+(i+1)+'" data-c="'+i+'">';
+  openModal('<span class="kicker">Schloss</span><h2>'+D.title+'</h2><p>'+D.text+'</p>'+invHTML()+'<div class="codeinput">'+boxes+'</div><div id="fb"></div><div class="actions"><button class="btn rust" id="try">Öffnen</button></div>');
+  var ins=modalRoot.querySelectorAll('.codeinput input');
+  ins.forEach(function(inp,i){ inp.addEventListener('input',function(){ if(inp.value && ins[i+1]) ins[i+1].focus(); }); });
+  ins[0].focus();
+  $('#try',modalRoot).onclick=function(){
+    var code=''; ins.forEach(function(x){ code+=x.value.trim().toUpperCase(); });
+    if(code===D.code){
+      if(room===1){ S.door1=true; S.room=2; funk('r2'); }
+      else { S.door2=true; }
+      save();
+      if(room===1){ openModal('<span class="kicker">Geschafft</span><h2>Die Tür springt auf!</h2><p>Du stolperst die Wendeltreppe hinunter ins Messlabor. Hier steht schon Wasser auf dem Boden …</p><div class="actions"><button class="btn primary" id="ok">Weiter</button></div>'); $('#ok',modalRoot).onclick=closeModal; }
+      else openPlan();
+    } else { $('#fb',modalRoot).innerHTML='<div class="fb no">Das Schloss bleibt zu. Prüfe die Reihenfolge deiner Fundstücke.</div>'; }
+  };
+}
+
+/* ---------- Krisenrat ---------- */
+function openPlan(){
+  var rows=PLAN.map(function(r,i){ return '<div class="arow" id="row'+i+'"><span>'+esc(r[0])+'</span><select data-r="'+i+'" aria-label="Wer ist zuständig: '+esc(r[0])+'"><option value="">bitte wählen …</option>'+PLAN_CHOICES.map(function(c,j){return '<option value="'+j+'">'+c+'</option>';}).join('')+'</select></div>'; }).join('');
+  openModal('<span class="kicker">Letzte Station · Am Deich</span><h2>Der Krisenrat</h2>'+
+   '<div class="story">Draußen wartet das Boot. Dr. Weber: „Bevor du einsteigst: Der Krisenrat der Stadt will wissen, wie wir weitere Katastrophen verhindern können. Wer kann was tun? Hier gibt es kein Richtig oder Falsch – manches passt auf mehrere Ebenen.“</div>'+
+   '<p class="q">Wer kann die jeweilige Maßnahme umsetzen?</p>'+rows+
+   '<label class="field" for="note">Welche Maßnahme hältst du für am wirksamsten? Begründe kurz – du bringst das in die Diskussion mit.</label><textarea id="note"></textarea>'+
+   '<div id="fb"></div><div class="actions"><button class="btn rust" id="send">Plan abgeben und ins Boot steigen</button></div>', function(){ render(); });
+  $('#send',modalRoot).onclick=function(){
+    var sels=modalRoot.querySelectorAll('select'), plan=[], empty=0;
+    sels.forEach(function(s){ if(s.value==='') empty++; plan.push(s.value===''?null:+s.value); });
+    if(empty){ $('#fb',modalRoot).innerHTML='<div class="fb no">Ordne bitte alle Maßnahmen zu.</div>'; return; }
+    S.plan=plan; S.planNote=$('#note',modalRoot).value.trim();
+    S.escaped=true; S.escTime=Date.now(); S.view='escape'; save();
+    modalRoot.innerHTML=''; render();
+  };
+}
+
+/* ---------- Escape ---------- */
+function renderEscape(){
+  var min=Math.floor(elapsedMs()/60000), sec=Math.floor(elapsedMs()/1000)%60;
+  var inTime = elapsedMs() <= TOTAL_MIN*60000;
+  var bonusDone = stationsOf(3).every(stationDone);
+  app.innerHTML='<div class="screen"><div class="sheet">'+
+   '<span class="kicker">'+(inTime?'Entkommen!':'Gerettet!')+'</span>'+
+   '<h1>'+(inTime?'Du hast es geschafft!':'Das Boot hat dich geholt!')+'</h1>'+
+   '<p>'+(inTime?'Du sitzt im Boot, hinter dir schwappt die Elbe gegen die Wetterwarte. Deine Zeit: <b>'+min+' Min. '+sec+' s</b>.':'Das Wasser stand schon im Turmzimmer, aber die Feuerwehr hat dich mit dem Boot abgeholt.')+'</p>'+
+   '<div class="radio-msg"><div class="avatar" aria-hidden="true">W</div><div><div class="who">Dr. Weber · per Funk</div>'+
+   (S.planNote?'„Danke für deinen Plan! Deinen Vorschlag – <i>'+esc(S.planNote)+'</i> – bringe ich in den Krisenrat ein. Besprecht ihn gleich in der Klasse.“':'„Danke für deinen Plan! Überlege dir für die Diskussion, welche Maßnahme du am wirksamsten findest.“')+
+   '</div></div>'+
+   '<div class="actions">'+
+    '<button class="btn rust" id="ev">Meine Auswertung &amp; Logbuch</button>'+
+    (!bonusDone?'<button class="btn water" id="bo">Bonusraum: Pegelhäuschen</button>':'')+
+   '</div>'+
+   (!bonusDone?'<p style="font-size:15px;color:var(--muted)">Bist du früh fertig? Im Bonusraum warten drei schwierigere Aufgaben.</p>':'')+
+  '</div></div>';
+  $('#ev').onclick=function(){ S.view='eval'; save(); render(); };
+  if($('#bo')) $('#bo').onclick=function(){ S.room=3; S.view='game'; funk('bonus'); save(); render(); };
+}
+
+/* ---------- Auswertung ---------- */
+function catResults(){
+  return CATS.map(function(c){
+    var items=[]; STATIONS.forEach(function(s){ s.items.forEach(function(q){ if(q.cat===c.id) items.push({q:q,bonus:!!s.bonus}); }); });
+    var pts=0,max=0,open=0;
+    items.forEach(function(o){ var st=it(o.q.id).st; if(st==='open'){ if(!o.bonus) open++; return; } pts+=itemPoints(o.q); max+=2; });
+    var p = max? pts/max : null, cls, label;
+    if(p===null){ cls='none'; label='nicht bearbeitet'; }
+    else if(p>=0.8){ cls='good'; label='sitzt sicher'; }
+    else if(p>=0.5){ cls='mid'; label='fast sicher'; }
+    else { cls='bad'; label='hier noch üben'; }
+    return {c:c, p:p, cls:cls, label:label, open:open};
+  });
+}
+function renderEval(){
+  var res=catResults();
+  var order={bad:0,none:1,mid:2,good:3};
+  var sorted=res.slice().sort(function(a,b){ return order[a.cls]-order[b.cls]; });
+  var toPractice=sorted.filter(function(r){return r.cls==='bad'||r.cls==='mid'||r.cls==='none';});
+  var h='<div class="evalwrap">'+
+   '<span class="kicker">Deine Auswertung'+(S.name?' · '+esc(S.name):'')+'</span><h1 style="font-size:38px">Wo stehst du vor der Leistungskontrolle?</h1>'+
+   '<p>Für jede Frage zählt: auf Anhieb und ohne Tipp gelöst = 2 Punkte, mit Tipp oder im zweiten Versuch = 1 Punkt, Lösung angezeigt = 0 Punkte.</p>'+
+   '<div class="legend"><span><b style="color:var(--ok)">sitzt sicher</b> ab 80 %</span><span><b style="color:var(--mid)">fast sicher</b> ab 50 %</span><span><b style="color:var(--bad)">hier noch üben</b> unter 50 %</span></div>'+
+   '<div class="cats">';
+  sorted.forEach(function(r){
+    var pct=r.p===null?0:Math.round(r.p*100);
+    h+='<div class="cat '+r.cls+'"><span class="st">'+r.label+(r.p!==null?' · '+pct+' %':'')+'</span><h3>'+esc(r.c.name)+'</h3>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      (r.cls!=='good'?'<p class="tipp"><b>So übst du:</b> '+esc(r.c.practice)+'</p>':'<p class="tipp">Das kannst du schon gut. Ein kurzer Blick ins Logbuch reicht.</p>')+
+      (r.open?'<p class="tipp" style="color:var(--muted)">'+r.open+' Frage(n) nicht bearbeitet.</p>':'')+
+    '</div>';
+  });
+  h+='</div>';
+  h+='<div class="panel"><h2 style="font-size:26px;margin-bottom:6px">Dein Logbuch</h2><p style="margin-top:0">Das ist deine Zusammenfassung zum Lernbereich Wärmelehre und zum Klimawandel.</p>';
+  STATIONS.forEach(function(s){ if(!s.log) return; h+= stationDone(s) ? '<div class="logcard">'+logCardHTML(s)+'</div>' : '<div class="logcard" style="opacity:.6"><h3>'+s.log.t+'</h3><p>Nicht freigeschaltet – diese Station hast du nicht bearbeitet.</p></div>'; });
+  h+='</div>';
+  h+='<div class="actions">'+
+    '<button class="btn rust" id="pr">Auswertung &amp; Logbuch drucken / als PDF sichern</button>'+
+    (S.escaped && !stationsOf(3).every(stationDone)?'<button class="btn water" id="bo">Bonusraum</button>':'')+
+    (!S.escaped?'<button class="btn" id="bk">Zurück zum Spiel</button>':'')+
+   '</div></div>';
+  app.innerHTML=h;
+  $('#pr').onclick=doPrint;
+  if($('#bo')) $('#bo').onclick=function(){ S.room=3; S.view='game'; funk('bonus'); save(); render(); };
+  if($('#bk')) $('#bk').onclick=function(){ S.view='game'; save(); render(); };
+  window.scrollTo(0,0);
+}
+
+function doPrint(){
+  var res=catResults();
+  var d=new Date();
+  var h='<h1>Escape Room Klimawandel – meine Auswertung</h1><p>'+(S.name?'Name: <b>'+esc(S.name)+'</b> · ':'')+'Datum: '+d.toLocaleDateString('de-DE')+'</p>';
+  h+='<h2>Wo stehe ich?</h2>';
+  res.forEach(function(r){ h+='<div class="pc"><b>'+esc(r.c.name)+'</b> – '+r.label+(r.p!==null?' ('+Math.round(r.p*100)+' %)':'')+(r.cls!=='good'?'<p>So übst du: '+esc(r.c.practice)+'</p>':'')+'</div>'; });
+  if(S.planNote) h+='<h2>Mein Vorschlag für den Krisenrat</h2><div class="pc">'+esc(S.planNote)+'</div>';
+  h+='<h2>Mein Logbuch</h2>';
+  STATIONS.forEach(function(s){ if(s.log && stationDone(s)) h+='<div class="pc">'+logCardHTML(s)+'</div>'; });
+  document.getElementById('print').innerHTML=h;
+  window.print();
+}
+
+/* ---------- Logbuch & Menü ---------- */
+function openLog(){
+  var h='<span class="kicker">Deine Zusammenfassung</span><h2>Logbuch</h2>';
+  var any=false;
+  STATIONS.forEach(function(s){ if(!s.log) return; if(stationDone(s)){ any=true; h+='<div class="logcard">'+logCardHTML(s)+'</div>'; } else h+='<div class="logcard" style="opacity:.55"><h3>'+s.log.t+'</h3><p>Noch gesperrt.</p></div>'; });
+  if(!any) h+='<p>Löse das erste Rätsel, dann erscheint hier dein erster Eintrag.</p>';
+  openModal(h);
+}
+function openMenu(){
+  openModal('<span class="kicker">Menü</span><h2>Einstellungen</h2>'+
+   '<p>Dein Spielstand wird auf diesem iPad gespeichert. Du kannst die Seite schließen und später weiterspielen.</p>'+
+   '<div class="actions"><button class="btn" id="m-eval">Zwischenstand ansehen</button><button class="btn" id="m-reset">Neu starten</button></div>');
+  $('#m-eval',modalRoot).onclick=function(){ modalRoot.innerHTML=''; S.view='eval'; save(); render(); };
+  $('#m-reset',modalRoot).onclick=function(){
+    $('.actions',modalRoot).innerHTML='<p style="margin:0 0 10px;font-weight:600">Wirklich neu starten? Dein ganzer Fortschritt wird gelöscht.</p><button class="btn rust" id="m-yes">Ja, neu starten</button><button class="btn" id="m-no">Abbrechen</button>';
+    $('#m-yes',modalRoot).onclick=function(){ S=fresh(); save(); modalRoot.innerHTML=''; render(); };
+    $('#m-no',modalRoot).onclick=closeModal;
+  };
+}
+
+/* ---------- Timer ---------- */
+function startTick(){
+  if(tick) clearInterval(tick);
+  tick=setInterval(function(){
+    if(!S.started || S.escaped) return;
+    var left=$('#left');
+    if(S.view!=='game'||S.room===3) return;
+    var p=$('.pegel'); if(p){ var tmp=document.createElement('div'); tmp.innerHTML=pegelHTML(); p.replaceWith(tmp.firstChild); }
+    if(S.room===2 && !modalRoot.innerHTML){ var sc=$('.scene svg'); if(sc){ var t=document.createElement('div'); t.innerHTML=scene2(); sc.replaceWith(t.firstChild); } }
+    if(minutesLeft()===0 && !S.timeUpSeen && !modalRoot.innerHTML){
+      S.timeUpSeen=true; save();
+      openModal('<span class="kicker">Pegel 9,40 m</span><h2>Das Wasser ist da!</h2><p>Die Zeit ist abgelaufen – aber keine Sorge: Die Feuerwehr ist mit dem Boot unterwegs. Du darfst die restlichen Rätsel ohne Zeitdruck weiter lösen. Für deine Auswertung zählt jede Frage, die du bearbeitest.</p><div class="actions"><button class="btn primary" id="ok">Weiterspielen</button><button class="btn" id="ev">Zur Auswertung</button></div>');
+      $('#ok',modalRoot).onclick=closeModal;
+      $('#ev',modalRoot).onclick=function(){ modalRoot.innerHTML=''; S.view='eval'; save(); render(); };
+    }
+  },5000);
+}
+
+render();
+if(S.started) startTick();
+})();
+</script>
+</body>
+</html>
