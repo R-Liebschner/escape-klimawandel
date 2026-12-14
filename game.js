@@ -6,6 +6,8 @@ var G = window.GAME;
 var TOTAL_MIN = 50;
 var PEGEL_START = 6.80, PEGEL_END = 9.40;
 var STORE_KEY = 'escape-klimawandel-v3';
+var VERSION = '3.1';
+var FOLGEN = ['Hitze im Sommer (schlecht schlafen, heiße Klassenzimmer)','Trockenheit und Niedrigwasser (Elbe, Garten, Ernte)','Starkregen und Hochwasser','Kranker Wald und Waldbrände','Winter ohne Schnee und Eis','Folgen weit weg (Meeresspiegel, Kippelemente)'];
 var FLASH_MS = 4000, FLASH_COOLDOWN = 30000;
 
 var CATS=G.CATS, STATIONS=G.STATIONS, OBJECTS=G.OBJECTS, NOTES=G.NOTES, DOORS=G.DOORS, ROOMS=G.ROOMS, FUNK=G.FUNK, PLAN=G.PLAN, PLAN_CHOICES=G.PLAN_CHOICES;
@@ -481,12 +483,17 @@ function openPlan(){
   openModal('<span class="kicker">Letzte Station · Am Boot</span><h2>Der Krisenrat</h2>'+
    '<div class="story">Das Tor ist offen, das Boot wartet. Dr. Weber: „Bevor du ablegst: Der Krisenrat der Stadt will wissen, wie wir weitere Katastrophen verhindern können. Wer kann was tun? Hier gibt es kein Richtig oder Falsch – manches passt auf mehrere Ebenen.“</div>'+
    '<p class="q">Wer kann die jeweilige Maßnahme umsetzen?</p>'+rows+
+   '<label class="field" for="folge">Welche Folge des Klimawandels betrifft dich oder deine Familie am meisten?</label>'+
+   '<select id="folge" class="wide"><option value="">bitte wählen …</option>'+FOLGEN.map(function(f,i){ return '<option value="'+i+'">'+esc(f)+'</option>'; }).join('')+'</select>'+
+   '<label class="field" for="folgeNote">Warum? Woran merkst du das? (ein Satz)</label><input class="text" id="folgeNote" autocomplete="off">'+
    '<label class="field" for="note">Welche Maßnahme hältst du für am wirksamsten? Begründe kurz mit Physik – du bringst das in die Diskussion mit.</label><textarea id="note"></textarea>'+
    '<div id="fb"></div><div class="actions"><button class="btn rust" id="send">Plan abgeben und ablegen</button></div>', function(){ render(); });
   $('#send',modalRoot).onclick=function(){
-    var sels=modalRoot.querySelectorAll('select'), plan=[], empty=0;
+    var sels=modalRoot.querySelectorAll('select[data-r]'), plan=[], empty=0;
     sels.forEach(function(s){ if(s.value==='') empty++; plan.push(s.value===''?null:+s.value); });
     if(empty){ $('#fb',modalRoot).innerHTML='<div class="fb no">Ordne bitte alle Maßnahmen zu.</div>'; return; }
+    if($('#folge',modalRoot).value===''){ $('#fb',modalRoot).innerHTML='<div class="fb no">Wähle bitte aus, welche Folge dich oder deine Familie am meisten betrifft.</div>'; return; }
+    S.folge=+$('#folge',modalRoot).value; S.folgeNote=$('#folgeNote',modalRoot).value.trim();
     S.plan=plan; S.planNote=$('#note',modalRoot).value.trim();
     S.escaped=true; S.escTime=Date.now(); S.view='escape'; save();
     modalRoot.innerHTML=''; render();
@@ -502,6 +509,7 @@ function renderEscape(){
    '<h1>'+(inTime?'Du hast es geschafft!':'Das Boot hat dich geholt!')+'</h1>'+
    '<p>'+(inTime?'Das Boot gleitet durch das Tor, hinter dir schwappt die Elbe gegen die Wetterwarte. Deine Zeit: <b>'+min+' Min. '+sec+' s</b>.':'Das Wasser stand schon hoch, aber die Feuerwehr hat dich mit dem Boot abgeholt.')+'</p>'+
    '<div class="radio-msg"><div class="avatar" aria-hidden="true">W</div><div><div class="who">Dr. Weber · per Funk</div>'+
+   (S.folge!=null?'„Am meisten betrifft dich: <b>'+esc(FOLGEN[S.folge].split(' (')[0])+'</b>. Genau deshalb lohnt es sich, etwas zu tun: Jedes Zehntelgrad weniger Erwärmung macht solche Ereignisse seltener.“<br><br>':'')+
    (S.planNote?'„Danke für deinen Plan! Deinen Vorschlag – <i>'+esc(S.planNote)+'</i> – bringe ich in den Krisenrat ein. Besprecht ihn gleich in der Klasse.“':'„Danke für deinen Plan! Überlege dir für die Diskussion, welche Maßnahme du am wirksamsten findest.“')+
    '</div></div><div class="actions"><button class="btn rust" id="ev">Meine Auswertung &amp; Logbuch</button>'+
    (!bonusDone?'<button class="btn water" id="bo">Bonusraum: Pegelhäuschen</button>':'')+'</div>'+
@@ -544,6 +552,7 @@ function renderEval(){
 function doPrint(){
   var h='<h1>Escape Room Klimawandel – meine Auswertung</h1><p>'+(S.name?'Name: <b>'+esc(S.name)+'</b> · ':'')+'Datum: '+new Date().toLocaleDateString('de-DE')+'</p><h2>Wo stehe ich?</h2>';
   catResults().forEach(function(r){ h+='<div class="pc"><b>'+esc(r.c.name)+'</b> – '+r.label+(r.p!==null?' ('+Math.round(r.p*100)+' %)':'')+(r.cls!=='good'?'<p>So übst du: '+esc(r.c.practice)+'</p>':'')+'</div>'; });
+  if(S.folge!=null) h+='<h2>Diese Folge betrifft mich am meisten</h2><div class="pc">'+esc(FOLGEN[S.folge])+(S.folgeNote?'<br>'+esc(S.folgeNote):'')+'</div>';
   if(S.planNote) h+='<h2>Mein Vorschlag für den Krisenrat</h2><div class="pc">'+esc(S.planNote)+'</div>';
   h+='<h2>Mein Logbuch</h2>';
   STATIONS.forEach(function(s){ if(s.log && stationDone(s)) h+='<div class="pc">'+logCardHTML(s)+'</div>'; });
@@ -557,7 +566,7 @@ function openLog(){
   openModal(h);
 }
 function openMenu(){
-  openModal('<span class="kicker">Menü</span><h2>Einstellungen</h2><p>Dein Spielstand wird auf diesem iPad gespeichert. Du kannst die Seite schließen und später weiterspielen.</p>'+
+  openModal('<span class="kicker">Menü · Version '+VERSION+'</span><h2>Einstellungen</h2><p>Dein Spielstand wird auf diesem iPad gespeichert. Du kannst die Seite schließen und später weiterspielen.</p>'+
    '<div class="actions"><button class="btn" id="m-eval">Zwischenstand ansehen</button><button class="btn" id="m-reset">Neu starten</button></div>');
   $('#m-eval',modalRoot).onclick=function(){ modalRoot.innerHTML=''; S.view='eval'; save(); render(); };
   $('#m-reset',modalRoot).onclick=function(){
@@ -583,6 +592,24 @@ function startTick(){
   },5000);
 }
 
+/* ================= UPDATE-PRÜFUNG ================= */
+function checkUpdate(){
+  if(!window.fetch || location.protocol==='file:') return;
+  try{
+    fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+      var m=t && t.match(/game\.js\?v=([0-9.]+)/);
+      if(m && m[1]!==VERSION && !document.getElementById('upd')){
+        var d=document.createElement('div'); d.id='upd'; d.className='upd';
+        d.innerHTML='Es gibt eine neue Version des Spiels. <button class="btn small rust">Jetzt neu laden</button>';
+        d.querySelector('button').onclick=function(){ location.replace(location.pathname+'?v='+m[1]); };
+        document.body.appendChild(d);
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
+
 render();
 if(S.started) startTick();
+checkUpdate();
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkUpdate(); });
 })();
